@@ -51,8 +51,8 @@ p{font-size:14px;color:var(--ink-mute);margin-top:8px}
 (function(){
   var off = /(?:^|[?&])off=1(?:&|$)/.test(location.search);
   try{
-    if(off) localStorage.removeItem('sc_teacher');
-    else localStorage.setItem('sc_teacher', '1');
+    if(off){ localStorage.removeItem('sc_teacher'); sessionStorage.removeItem('sc_teacher_tab'); }
+    else { localStorage.setItem('sc_teacher', '1'); sessionStorage.setItem('sc_teacher_tab', '1'); }   /* 2026-11-15 허브는 이 탭에서만 교사용 */
   }catch(e){}
   var hash = location.hash || '#prog';                    /* teacher.html#tools 처럼 골라 올 수 있다 */
   var to = off ? './?t=0' : ('./' + (hash === '#' ? '#prog' : hash));

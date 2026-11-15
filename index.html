@@ -2852,20 +2852,31 @@ drawAbsent();
 if (sbOn()) abSync();
 
 /* ── 교사용 켜고 끄기 ── */
-function setTeacher(on){
+function applyTeacher(on){   /* 화면만 바꾼다(저장은 안 함) */
   document.body.classList.toggle('teacher', on);
   const b = $('#tmode');
   b.textContent = on ? '🧑‍🏫 교사용 켜짐 — 누르면 꺼짐' : '🧑‍🏫';
   b.title = on ? '교사용 끄기' : '교사용 켜기';
-  if(on) localStorage.setItem('sc_teacher', '1'); else localStorage.removeItem('sc_teacher');
   if(!on && ($('#v-prog').classList.contains('on') || $('#v-tools').classList.contains('on') || $('#v-absent').classList.contains('on'))) show('home');
+}
+function setTeacher(on){
+  applyTeacher(on);
+  try {
+    /* sc_teacher(기기) = 강의·실험 페이지가 「선생님 기기」인지 볼 때 씀 · sc_teacher_tab(이 탭) = 이 허브를 교사용으로 열지 */
+    if(on){ localStorage.setItem('sc_teacher', '1'); sessionStorage.setItem('sc_teacher_tab', '1'); }
+    else { localStorage.removeItem('sc_teacher'); sessionStorage.removeItem('sc_teacher_tab'); }
+  } catch(e) {}
 }
 $('#tmode').addEventListener('click', () => setTeacher(!document.body.classList.contains('teacher')));
 /* 켜는 문은 «teacher.html»(교사용 입구) 하나 — 학생 화면에는 켜는 단추가 없다.
-   ?t=1 은 예전 링크를 위해 남기고, ?t=0 은 공용 컴퓨터를 학생 화면으로 되돌린다. */
+   2026-11-15: 학생에게 주는 주소(joo.is/승재쌤과학 → 이 첫 화면)는 선생님 기기에서 열어도 늘 학생 화면.
+   교사용은 teacher.html 로 들어온 그 탭에서만 켜진다(sessionStorage). 새로 고침해도 그 탭은 유지, 새 탭·새 창은 학생 화면.
+   ?t=1 은 예전 링크를 위해 남기고, ?t=0 은 공용 컴퓨터를 학생 화면으로 되돌린다(기기 표시까지 지움). */
 const _tq = new URLSearchParams(location.search).get('t');
-setTeacher(_tq === '0' ? false
-  : (localStorage.getItem('sc_teacher') === '1' || _tq === '1'));
+let _tTab = false; try { _tTab = sessionStorage.getItem('sc_teacher_tab') === '1'; } catch(e) {}
+if(_tq === '0') setTeacher(false);
+else if(_tq === '1' || _tTab) setTeacher(true);
+else applyTeacher(false);
 drawProg(); drawCloud(); drawTools();
 if(sbOn()) syncDown();
 
