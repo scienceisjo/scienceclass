@@ -801,6 +801,32 @@ body:not(:has(#v-home.on)) .fz-hero{display:none}
   <div id="sheetList"></div>
 </section>
 
+<!-- ══════════ 자유 질문게시판 ══════════ -->
+<section class="view" id="v-qna">
+  <div class="vhead"><button class="back" type="button" data-back>← 처음으로</button><h2>자유 질문게시판</h2></div>
+  <p class="vlead">단원이나 과목을 정하지 않아도 돼요. 궁금한 것을 올리면 선생님이 답해 줘요. 화면에는 이름 대신 「○학년 ○반 학생」만 보이고, <b>비밀글</b>은 나와 선생님만 볼 수 있어요.</p>
+  <div class="qa-bar">
+    <div class="qa-tabs" role="tablist">
+      <button type="button" class="qa-tab" data-tab="all" role="tab">전체<span class="n"></span></button>
+      <button type="button" class="qa-tab" data-tab="wait" role="tab">답변 대기<span class="n"></span></button>
+      <button type="button" class="qa-tab" data-tab="done" role="tab">답변 완료<span class="n"></span></button>
+      <button type="button" class="qa-tab" data-tab="mine" role="tab">내 질문<span class="n"></span></button>
+    </div>
+    <input type="search" class="qa-search" id="qaSearch" placeholder="제목·내용에서 찾기" aria-label="질문 찾기">
+    <button type="button" class="qa-write" id="qaWrite">질문하기</button>
+  </div>
+  <form class="qa-form" id="qaForm" hidden autocomplete="off">
+    <label for="qaT">제목</label>
+    <input type="text" id="qaT" maxlength="80" placeholder="예: 별은 왜 반짝거려요?">
+    <label for="qaB">궁금한 내용</label>
+    <textarea id="qaB" maxlength="2000" placeholder="어디서 궁금해졌는지, 내가 생각한 답은 무엇인지 같이 쓰면 더 정확하게 답해 줄 수 있어요."></textarea>
+    <div class="row"><label class="sec"><input type="checkbox" id="qaS"> 비밀글(나와 선생님만 보기)</label><span class="msg" id="qaMsg"></span>
+      <button type="button" class="qa-btn" id="qaCancel">취소</button><button type="submit" class="qa-btn pri" id="qaGo">질문 올리기</button></div>
+  </form>
+  <div class="qa-list" id="qaList"><div class="qa-empty">불러오는 중…</div></div>
+  <div class="qa-pager" id="qaPager"></div>
+</section>
+
 <!-- ══════════ 내 제출물 ══════════ -->
 <section class="view" id="v-mine">
   <div class="vhead"><button class="back" type="button" data-back>← 처음으로</button><h2>📮 피드백 우편함 · 내 제출물</h2></div>
@@ -963,7 +989,7 @@ body:not(:has(#v-home.on)) .fz-hero{display:none}
 
 <footer id="app-credit">
   © 2026 조승재(과학이조선생) · 해누리중학교 · All rights reserved<br>
-  최종 업데이트: 2026-11-08<br>
+  최종 업데이트: 2026-11-15<br>
   <button class="tmode" id="tmode" type="button" title="교사용 켜기">🧑‍🏫</button>
 </footer>
 </div>
@@ -1044,7 +1070,7 @@ const SHEETS = {
  '2': { url:'', portfolio:'',
         folders:[
           { t:'⚡ VII. 전기와 자기', small:'학습지1부터 번호 순서대로', url:'https://sen1299-my.sharepoint.com/:f:/g/personal/chuseonjae_haenuri_ms_kr/IgDFmHNvnZ8uQ5CYbU2GG1-RAcwSOqTsKkztxEVzFKeHc8o?e=BgF5GC' },
-          { t:'🌌 VIII. 별과 우주', small:'준비되면 여기에 열려요', url:'' },
+          { t:'🌌 VIII. 별과 우주', small:'핵심 정리본', url:'https://sen1299-my.sharepoint.com/:f:/g/personal/chuseonjae_haenuri_ms_kr/IgAwtl8_6tNoQ6_IbczYl3TMAWZA00r7V45t0LkBJMN4KuU?e=Y2uBPl' },   // 2026-11-13 시험 대비 칸에서 옮김
         ],
         extra:[{t:'학기 첫 시간 · 과학을 왜 배울까', url:'ot/worksheet-g2.html'}] }
 };
@@ -1470,12 +1496,13 @@ const FEATURE = {
  ],
  '2': []   /* 질문 중심 수업 진행 화면은 2026-10-28 부터 「칠판 다시보기」 질문 중심 수업 묶음으로 옮김 */
 };
-/* 📝 시험 대비 문제 · 핵심 정리 — 학년별 받는 곳(OneDrive·드라이브 공유 링크). 단원마다 한 칸씩(최대 2칸).
-   url 이 비어 있으면 「곧 열려요」로 흐리게, 학년이 목록에 없으면 칸을 숨김 */
+/* 📝 시험 대비 문제 · 핵심 정리 — 학년별 받는 곳(OneDrive·드라이브 공유 링크). 한 칸 또는 두 칸(최대 2칸).
+   url 이 비어 있으면 「곧 열려요」로 흐리게, 학년이 목록에 없으면 칸을 숨김 · d = 첫 화면 버튼 아래 작은 글씨
+   2026-11-13: 2학년은 「기말고사 대비 자료 받기」 한 칸으로 묶음(전기와 자기·별과 우주 모두 이 폴더에 올림).
+               별과 우주 핵심 정리본 폴더는 학습지 받기(SHEETS) 별과 우주 칸으로 옮김. */
 const EXAM_PACK = {
  '2': [
-  { t:'시험 대비 · 전기와 자기', url:'https://sen1299-my.sharepoint.com/:f:/g/personal/chuseonjae_haenuri_ms_kr/IgD9noRfQ5ibRJHMJCV-4jjUAcl4nHmDSdYvgKZSeOVspa8?e=vOlgR1' },   // 중2 과학A · 해누리기말고사대비 폴더
-  { t:'시험 대비 · 별과 우주',   url:'https://sen1299-my.sharepoint.com/:f:/g/personal/chuseonjae_haenuri_ms_kr/IgAwtl8_6tNoQ6_IbczYl3TMAWZA00r7V45t0LkBJMN4KuU?e=Y2uBPl' }
+  { t:'기말고사 대비 자료 받기', d:'전기와 자기 · 별과 우주 문제와 핵심 정리', url:'https://sen1299-my.sharepoint.com/:f:/g/personal/chuseonjae_haenuri_ms_kr/IgD9noRfQ5ibRJHMJCV-4jjUAcl4nHmDSdYvgKZSeOVspa8?e=vOlgR1' }   // 중2 과학A · 해누리기말고사대비 폴더
  ]
 };
 function drawExam(){
@@ -1490,7 +1517,7 @@ function drawExam(){
     if(u){ a.href = u; a.removeAttribute('aria-disabled'); }
     else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }
     $('#' + ids[1]).textContent = it.t;
-    $('#' + ids[2]).textContent = u ? '기말고사 대비 문제와 핵심 정리본을 받아 가세요' : '곧 열려요 — 선생님이 올리면 여기서 받을 수 있어요';
+    $('#' + ids[2]).textContent = u ? (it.d || '기말고사 대비 문제와 핵심 정리본을 받아 가세요') : '곧 열려요 — 선생님이 올리면 여기서 받을 수 있어요';
   });
   const rc = $('#roomRecall'); if(rc) rc.hidden = grade !== '2';      // 전기와 자기 단권화 빈칸 복습 — 2학년 홈에만
   document.querySelectorAll('#v-home .room.r-tree').forEach(a => { a.href = quriFor(grade); });   // 질문과수원: 2학년 → 2, 1학년 → 1
@@ -2845,7 +2872,7 @@ if(sbOn()) syncDown();
 /* ══════════════ 시작 ══════════════ */
 setGrade(grade);
 const h0 = location.hash.replace('#','');
-if(['sheet','eval','less','lab','talk','mine'].includes(h0)
+if(['sheet','eval','less','lab','talk','mine','qna'].includes(h0)
    || (['prog','tools','absent'].includes(h0) && document.body.classList.contains('teacher'))) show(h0);
 </script>
 <div class="lgm" id="lgm" role="dialog" aria-modal="true" aria-labelledby="lgmT">
@@ -3197,7 +3224,8 @@ body.forest-open{overflow:hidden}
 .topbar{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
 .topin{max-width:1240px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;color:var(--ink);text-decoration:none;margin-right:10px}
-.brand .mk{width:26px;height:26px;border-radius:50%;background:var(--gc);flex:none;box-shadow:inset -6px -5px 0 rgba(0,0,0,.18)}
+.brand .mk{width:36px;height:36px;border-radius:50%;flex:none;display:block;object-fit:contain}   /* 2026-11-13 해누리중 마크 (haenuri-mark.webp) */
+@media(max-width:760px){.brand .mk{width:32px;height:32px}}
 .brand b{font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 .topbar .grade{display:flex!important;gap:4px;margin:0;padding:0;border:0}
 .topbar .gbtn{font:700 14.5px var(--body);padding:9px 18px;border:0;border-radius:10px;background:#f0f2f4;color:var(--ink-mute);box-shadow:none;cursor:pointer}
@@ -3270,9 +3298,35 @@ body.forest-open{overflow:hidden}
 /* 나의 공간 */
 .h2mine{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
 .h2mine .ph{margin-bottom:4px}
+/* 2026-11-13 학년 「최근 수업」 칸을 빼면(nohero) 나의 공간이 그 자리를 크게 쓴다 */
+.h2top.nohero{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
+.h2top.nohero #today{display:none!important}
+.h2top.nohero .h2mine{order:-1}
+@media(max-width:1100px){.h2top.nohero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+@media(max-width:700px){.h2top.nohero{grid-template-columns:1fr}}
+.h2mine.big{position:relative;overflow:hidden;gap:0;border:0;background:var(--u,var(--gc));color:#fff;padding:28px 30px;min-height:300px}
+.h2mine.big .deco{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:none}
+.h2mine.big .deco.corner{top:16px;right:16px;width:34%;height:42%;opacity:.85}
+.h2mine.big>*:not(.deco){position:relative}
+.h2mine .mh{font-size:32px;font-weight:800;letter-spacing:-.035em;line-height:1.2}
+.h2mine .msub{font-size:14.5px;line-height:1.7;color:rgba(255,255,255,.85);margin-top:10px;word-break:keep-all}
+.h2mine .msub b{color:#fff;font-weight:800}
+.h2mine .mlog{font:inherit;font-weight:700;color:var(--u);background:#fff;border:0;border-radius:8px;padding:4px 10px;cursor:pointer;margin-right:4px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:auto;padding-top:26px}
+.mtile{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px 18px;border:0;border-radius:16px;background:#fff;color:var(--ink);text-decoration:none;cursor:pointer;font-family:inherit;text-align:left;transition:transform .15s,box-shadow .15s}
+.mtile:hover,.mtile:focus-visible{transform:translateY(-2px);box-shadow:0 12px 26px -14px rgba(0,0,0,.55)}
+.mtile .mi{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ul);color:var(--u);flex:none;transition:background .15s,color .15s}
+.mtile:hover .mi{background:var(--u);color:#fff}
+.mtile .mi .hic{width:24px;height:24px}
+.mtile .mt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mtile b{font-size:17.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3;word-break:keep-all}
+.mtile small{font-size:13px;color:var(--ink-mute);line-height:1.4;word-break:keep-all}
+.mtile .nb{font-size:11.5px;font-weight:700;color:#fff;background:#d6453d;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+@media(max-width:700px){.h2mine.big{padding:22px 18px;min-height:0}.h2mine .mh{font-size:25px}
+ .mgrid{grid-template-columns:1fr;gap:8px;padding-top:18px}.mtile{flex-direction:row;align-items:center;gap:12px;padding:12px 14px}.mtile .mi{width:42px;height:42px}.mtile b{font-size:16px}}
 
 /* ── 바로가기 아이콘 줄 (원래 방 버튼을 그대로 다시 꾸밈) ── */
-#v-home .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:4px;margin:16px 0 0;padding:16px 10px;background:#fff;border:1px solid var(--line);border-radius:20px}
+#v-home .rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:4px;margin:16px 0 0;padding:16px 10px;background:#fff;border:1px solid var(--line);border-radius:20px}
 #v-home .room{display:flex;flex-direction:column;align-items:center;gap:9px;padding:8px 4px 6px;border:0;border-radius:14px;background:none;box-shadow:none;text-align:center;cursor:pointer;color:var(--ink)}
 #v-home .room:hover{transform:none;background:none}
 #v-home .room .ic{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#f0f2f4;border:0;color:var(--ink-dim);font-size:0;box-shadow:none;transition:background .15s,color .15s,transform .15s}
@@ -3285,7 +3339,10 @@ body.forest-open{overflow:hidden}
 #v-home .room[hidden]{display:none!important}
 body:not(.teacher) #v-home #roomProgress,body:not(.teacher) #v-home #roomTools,body:not(.teacher) #v-home #roomAbsent{display:none!important}
 body.teacher #v-home #roomProgress .ic,body.teacher #v-home #roomTools .ic,body.teacher #v-home #roomAbsent .ic{background:#eef0f6}
-@media(max-width:700px){#v-home .rooms{grid-template-columns:repeat(4,1fr);padding:12px 4px}#v-home .room .ic{width:50px;height:50px}#v-home .room .tt{font-size:12.5px}}
+/* 2026-11-13 평가 계획과 일정 · 해누리 실험실 · 앱 사용법도 교사 화면에서만 (방 자체는 그대로, 학생 첫 화면에서 아이콘만 숨김) */
+body:not(.teacher) #v-home .room.r-eval,body:not(.teacher) #v-home .room.r-lab,body:not(.teacher) #v-home .room.r-guide,body:not(.teacher) .tonly{display:none!important}
+body.teacher #v-home .room.r-eval .ic,body.teacher #v-home .room.r-lab .ic,body.teacher #v-home .room.r-guide .ic{background:#eef0f6}
+@media(max-width:700px){#v-home .rooms{grid-template-columns:repeat(auto-fit,minmax(62px,1fr));padding:12px 4px}#v-home .room .ic{width:48px;height:48px}#v-home .room .tt{font-size:12.5px}}
 
 /* ── 학년 배너(FEATURE) — 카드 줄 ── */
 #featBox{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:16px}
@@ -3318,6 +3375,10 @@ body.teacher #v-home #roomProgress .ic,body.teacher #v-home #roomTools .ic,body.
 .lcard:hover{border-color:var(--u);box-shadow:0 6px 18px -12px rgba(0,0,0,.3)}
 .lcard.now{border:2px solid var(--u);padding:15px}
 .lc-top{display:flex;align-items:center;gap:8px}
+/* 차시 그림 (2026-11-13) — FIG 에 그림이 있는 단원만 */
+.lfig{margin:-4px -4px 0;border-radius:10px;overflow:hidden;aspect-ratio:2/1}
+.lfig svg{display:block;width:100%;height:100%}
+.lfig text{font-family:var(--body,inherit)}
 .lno{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;border:2px solid var(--u);color:var(--u);font-variant-numeric:tabular-nums}
 .lcard.done .lno,.lcard.now .lno{background:var(--u);color:#fff}
 .lst{font-size:12.5px;font-weight:700;color:var(--ink-mute);display:inline-flex;align-items:center;gap:3px}
@@ -3439,7 +3500,9 @@ body.teacher #v-home #roomProgress .ic,body.teacher #v-home #roomTools .ic,body.
   /* 칠판 강의 → 같은 차시 수업 페이지(혼자 탐구) */
   const pageOf = (L, solo) => {
     const u = String(L.url || '').split('?')[0];
-    if(/\/starandspace\/lecture-/.test(u)) return u.replace('/lecture-', '/lesson-');
+    const sm = u.match(/\/starandspace\/lecture-0(\d)-/);
+    if(sm){ const SOLO = { 1:'01-parallax', 2:'02-brightness', 3:'03-magnitude', 4:'05-milkyway', 5:'07-nebula', 6:'08-expanding' }[sm[1]];
+            return SOLO ? 'https://scienceisjo.github.io/starandspace/' + SOLO + '.html' + (solo ? '?solo=1' : '') : ''; }
     if(/-lecture\.html$/.test(u)) return u.replace('-lecture.html', '.html') + (solo ? '?solo=1' : '');
     return '';
   };
@@ -3504,6 +3567,141 @@ body.teacher #v-home #roomProgress .ic,body.teacher #v-home #roomTools .ic,body.
     return '<svg class="deco' + (kind === 'star' ? '' : ' corner') + '" viewBox="0 0 400 300" preserveAspectRatio="' + (kind === 'star' ? 'xMaxYMid slice' : 'xMaxYMax meet') + '" aria-hidden="true">' + s + '</svg>';
   }
 
+  /* ── 차시 카드 그림 (2026-11-13) ──
+     FIG[단원 key] = { bg:바탕색, list:[1차시, 2차시, …] } — viewBox 240×120 SVG. 칸이 없는 차시는 그림 없이 카드만 나온다.
+     전기와 자기: 밝은 종이 바탕 · 단원 색 약속((+)#b23a30 (−)#2e5f8f 전자#3a7a3f 전류#a05c2c 전압#7d5ba6 저항#8a5f24 자기장#2c6e5f, 잉크#4a3a26)
+                  회로 기호는 전기_기본학습 모양(전지 = 긴 판(+)·짧고 굵은 판(−), 저항 = 지그재그, 전구 = 원+안쪽 반원)
+     별과 우주: 어두운 우주 바탕(#101c38) · 선 #33406e 계열 · 별 #ffd166 · 수식·정량 관계 없이 그림만 */
+  const FIG = (function(){
+    const INK = '#4a3a26', P = '#b23a30', N = '#2e5f8f', E = '#3a7a3f', CUR = '#a05c2c', VOL = '#7d5ba6', RES = '#8a5f24', MAG = '#2c6e5f';
+    const LT = '#cdd6f4', LN = '#5b6aa3', ST = '#ffd166';
+    const ln = (d, c, w, x) => '<path d="' + d + '" fill="none" stroke="' + (c || INK) + '" stroke-width="' + (w || 2.4) + '" stroke-linecap="round" stroke-linejoin="round"' + (x || '') + '/>';
+    const tx = (x, y, s, c, sz, anc) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anc || 'middle') + '" font-size="' + (sz || 12) + '" font-weight="700" fill="' + (c || INK) + '">' + s + '</text>';
+    const dot = (x, y, r, c, op) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"' + (op != null ? ' opacity="' + op + '"' : '') + '/>';
+    const plus = (x, y) => ln('M' + (x - 5) + ' ' + y + 'h10M' + x + ' ' + (y - 5) + 'v10', P);
+    const minus = (x, y, c) => ln('M' + (x - 5) + ' ' + y + 'h10', c || N);
+    const elec = (x, y) => dot(x, y, 6.5, E) + ln('M' + (x - 3) + ' ' + y + 'h6', '#fff', 2);
+    const head = (x, y, deg, c, s) => {   /* 화살촉 — (x,y)가 끝, deg 는 가리키는 방향(0 = 오른쪽, 90 = 아래) */
+      s = s || 7; const a = deg * Math.PI / 180, p = k => (x + s * Math.cos(a + k)).toFixed(1) + ' ' + (y + s * Math.sin(a + k)).toFixed(1);
+      return ln('M' + p(2.6) + 'L' + x + ' ' + y + 'L' + p(-2.6), c, 2.2);
+    };
+    const zig = (x1, x2, y, amp, c) => { let d = 'M' + x1 + ' ' + y; for(let i = 0; i < 5; i++) d += 'L' + (x1 + (x2 - x1) * (2 * i + 1) / 10).toFixed(1) + ' ' + (i % 2 ? y + amp : y - amp); return ln(d + 'L' + x2 + ' ' + y, c || RES); };
+    const batH = (x, y, k) => ln('M' + (x - 9 * k) + ' ' + (y - 19 * k) + 'v' + 38 * k) + ln('M' + (x + 9 * k) + ' ' + (y - 10 * k) + 'v' + 20 * k, INK, 6 * k);   /* 왼쪽 긴 판(+) */
+    const batV = (x, y, k) => ln('M' + (x - 19 * k) + ' ' + (y - 9 * k) + 'h' + 38 * k) + ln('M' + (x - 10 * k) + ' ' + (y + 9 * k) + 'h' + 20 * k, INK, 6 * k);   /* 위 긴 판(+) */
+    const spark = (x, y, r, c) => '<path d="M' + x + ' ' + (y - r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + 'Z" fill="' + (c || ST) + '"/>';
+    const star = (x, y, r, c) => dot(x, y, (r * 1.7).toFixed(1), c || ST, .2) + spark(x, y, +(r * 1.3).toFixed(1), c) + dot(x, y, (r * .5).toFixed(1), '#fff');
+    const svg = (s, label) => '<svg viewBox="0 0 240 120" role="img" aria-label="' + label + '">' + s + '</svg>';
+
+    const elecFigs = [
+      /* 1 마찰 전기 — 털가죽이 전자를 잃고(+) 막대가 전자를 얻음(−) */
+      svg('<rect x="14" y="36" width="84" height="54" rx="14" fill="#f1dfc0" stroke="' + INK + '" stroke-width="2"/>'
+        + ln('M26 46q4-5 8 0M44 46q4-5 8 0M62 46q4-5 8 0M80 46q4-5 8 0', '#c4a272', 1.6)
+        + plus(36, 62) + plus(76, 62) + plus(56, 78)
+        + '<rect x="138" y="48" width="90" height="28" rx="14" fill="#e3e9f1" stroke="' + INK + '" stroke-width="2"/>'
+        + minus(160, 62) + minus(183, 62) + minus(206, 62)
+        + ln('M98 40Q119 16 140 40', E, 2.2) + head(140, 40, 49, E) + elec(119, 28) + tx(119, 13, '전자', E, 11.5)
+        + tx(56, 108, '털가죽') + tx(183, 96, '플라스틱 막대'), '털가죽의 전자가 플라스틱 막대로 옮겨 가는 그림'),
+      /* 2 정전기 유도 — (−) 막대를 가까이 하면 금속 속 전자가 먼 쪽으로 */
+      svg('<rect x="8" y="49" width="74" height="24" rx="12" fill="#e3e9f1" stroke="' + INK + '" stroke-width="2"/>'
+        + minus(26, 61) + minus(45, 61) + minus(64, 61)
+        + '<rect x="104" y="30" width="122" height="62" rx="9" fill="#e4e6ea" stroke="' + INK + '" stroke-width="2"/>'
+        + ln('M114 31v60M216 31v60', '#b9bdc5', 1.6)
+        + plus(126, 44) + plus(126, 61) + plus(126, 78) + minus(204, 44) + minus(204, 61) + minus(204, 78)
+        + ln('M146 61H180', E, 2.2) + head(182, 61, 0, E) + tx(164, 54, '전자', E, 11)
+        + tx(45, 92, '(−) 막대') + tx(165, 110, '금속 캔'), '대전된 막대 가까이에서 금속 캔 속 전자가 먼 쪽으로 밀려나는 그림'),
+      /* 3 전류·전압·저항 — 전지·저항·전류계 회로 */
+      svg(ln('M56 54.2V26H105') + zig(105, 155, 26, 7) + ln('M155 26H204V47') + ln('M204 73V94H56V65.8')
+        + batV(56, 60, .65)
+        + '<circle cx="204" cy="60" r="13" fill="#fff" stroke="' + INK + '" stroke-width="2.4"/>' + tx(204, 65, 'A', CUR, 14)
+        + tx(130, 12, '저항', RES, 11.5) + tx(22, 64, '전압', VOL, 11.5)
+        + ln('M150 106H106', CUR, 2.2) + head(104, 106, 180, CUR) + tx(172, 110, '전류', CUR, 11.5), '전지, 저항, 전류계를 이은 회로'),
+      /* 4 옴의 법칙 — 전압이 커지면 전류도 같은 비율로 */
+      svg(ln('M84.5 98V24M125 98V24M165.5 98V24M206 98V24M44 79.5H210M44 61H210M44 42.5H210M44 24H210', '#eadcc2', 1)
+        + ln('M44 14V98H222', INK, 2) + head(44, 12, -90, INK, 6) + head(224, 98, 0, INK, 6)
+        + ln('M44 98L206 24', CUR, 2.6)
+        + [[84.5, 79.5], [125, 61], [165.5, 42.5], [206, 24]].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#fff" stroke="' + CUR + '" stroke-width="2.2"/>').join('')
+        + tx(36, 112, '0', INK, 11) + tx(204, 115, '전압', VOL, 11.5) + tx(22, 30, '전류', CUR, 11.5), '전압과 전류 그래프 — 원점을 지나는 직선'),
+      /* 5 직렬 · 병렬 */
+      svg(ln('M120 14V100', '#e3d4b8', 1.4, ' stroke-dasharray="3 4"')
+        + ln('M18 84V28H30') + zig(30, 54, 28, 6) + ln('M54 28H66') + zig(66, 90, 28, 6) + ln('M90 28H102V84H65.4') + ln('M54.6 84H18') + batH(60, 84, .6)
+        + ln('M138 84V26H166') + zig(166, 194, 26, 6) + ln('M194 26H222V84H185.4') + ln('M138 54H166') + zig(166, 194, 54, 6) + ln('M194 54H222') + ln('M174.6 84H138') + batH(180, 84, .6)
+        + dot(138, 54, 3.2, INK) + dot(222, 54, 3.2, INK)
+        + tx(60, 113, '직렬', INK, 13) + tx(180, 113, '병렬', INK, 13), '저항 두 개를 한 줄로 이은 직렬 회로와 나란히 이은 병렬 회로'),
+      /* 6 전기 에너지 → 빛 · 열 */
+      svg('<path d="M38 24L22 62H35L29 96L55 50H41L49 24Z" fill="' + CUR + '"/>' + tx(38, 113, '전기', CUR, 11.5)
+        + ln('M64 60H80') + head(82, 60, 0, INK)
+        + dot(118, 58, 36, '#f0a63e', .2)
+        + [-160, -125, -90, -55, -20, 160, 125].map(d => { const a = d * Math.PI / 180; return ln('M' + (118 + 29 * Math.cos(a)).toFixed(1) + ' ' + (58 + 29 * Math.sin(a)).toFixed(1) + 'L' + (118 + 39 * Math.cos(a)).toFixed(1) + ' ' + (58 + 39 * Math.sin(a)).toFixed(1), '#e0901f', 2.2); }).join('')
+        + '<circle cx="118" cy="58" r="22" fill="#fdeeb9" stroke="' + INK + '" stroke-width="2.4"/>'
+        + ln('M96 58H105.9') + ln('M105.9 58A12.1 12.1 0 0 1 130.1 58') + ln('M130.1 58H140')
+        + ln('M160 42H180') + head(182, 42, 0, INK) + tx(200, 47, '빛', '#c27a0e', 14)
+        + ln('M160 80H180') + head(182, 80, 0, INK) + tx(200, 85, '열', P, 14), '전기 에너지가 전구에서 빛과 열로 바뀌는 그림'),
+      /* 7 코일 주위의 자기장 — 안은 곧게, 밖은 N에서 S로 돌아감 · 나침반 둘 */
+      svg(ln('M164 50C200 6 40 6 76 50', MAG, 1.8) + head(117, 17, 180, MAG, 6)
+        + ln('M164 70C200 114 40 114 76 70', MAG, 1.8) + head(117, 103, 180, MAG, 6)
+        + ln('M68 60H170', MAG, 1.8) + head(173, 60, 0, MAG, 6)
+        + [84, 98, 112, 126, 140, 154].map(x => '<ellipse cx="' + x + '" cy="60" rx="6" ry="24" fill="none" stroke="' + CUR + '" stroke-width="2.4"/>').join('')
+        + [28, 212].map(x => '<circle cx="' + x + '" cy="60" r="14" fill="#fff" stroke="' + INK + '" stroke-width="1.6"/>'
+          + '<path d="M' + (x + 10) + ' 60L' + x + ' 56L' + x + ' 64Z" fill="' + P + '"/><path d="M' + (x - 10) + ' 60L' + x + ' 56L' + x + ' 64Z" fill="#9aa3ad"/>').join(''),
+        '코일 주위의 자기장과 나침반'),
+      /* 8 코일이 받는 힘 — 자석 사이 코일의 양쪽이 반대 방향 힘 */
+      svg(ln('M50 34H188', MAG, 1.3, ' stroke-dasharray="4 4"') + head(190, 34, 0, MAG, 5) + ln('M50 90H188', MAG, 1.3, ' stroke-dasharray="4 4"') + head(190, 90, 0, MAG, 5)
+        + '<rect x="8" y="28" width="38" height="68" rx="5" fill="' + P + '"/>' + tx(27, 68, 'N', '#fff', 18)
+        + '<rect x="194" y="28" width="38" height="68" rx="5" fill="' + N + '"/>' + tx(213, 68, 'S', '#fff', 18)
+        + ln('M98 46L168 46L142 76L72 76Z', CUR, 2.6)
+        + head(91.5, 53.5, -49, CUR, 6) + head(140, 46, 0, CUR, 6) + head(148.5, 68.5, 131, CUR, 6) + head(100, 76, 180, CUR, 6)
+        + ln('M85 63V100', INK, 2.6) + head(85, 103, 90, INK) + tx(70, 104, '힘', INK, 12)
+        + ln('M155 59V22', INK, 2.6) + head(155, 19, -90, INK) + tx(170, 24, '힘', INK, 12),
+        '자석 사이에 놓인 코일의 양쪽이 서로 반대 방향으로 힘을 받는 그림')
+    ];
+
+    /* 구상 성단 점 — 가운데로 몰리게 */
+    let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    let glob = dot(120, 52, 15, ST, .22);
+    for(let i = 0; i < 150; i++){ const r = 27 * Math.pow(rnd(), 1.7), a = rnd() * 6.283; glob += dot((120 + r * Math.cos(a)).toFixed(1), (52 + r * Math.sin(a)).toFixed(1), (.7 + rnd() * .7).toFixed(2), '#ffd9a0', (.55 + rnd() * .45).toFixed(2)); }
+    const bal = [[-.5, -.42], [.38, -.5], [.06, .04], [-.48, .36], [.52, .26], [-.08, -.74], [.2, .62]];
+    const balloon = (cx, cy, r, gr) => '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#24346a" stroke="#8fa0d8" stroke-width="1.6"/>'
+      + '<path d="M' + (cx - 4) + ' ' + (cy + r + 5) + 'L' + cx + ' ' + (cy + r - 1) + 'L' + (cx + 4) + ' ' + (cy + r + 5) + 'Z" fill="#8fa0d8"/>'
+      + ln('M' + cx + ' ' + (cy + r + 5) + 'q-6 7 0 13q6 6 0 12', '#8fa0d8', 1.2)
+      + ln('M' + (cx + bal[0][0] * r).toFixed(1) + ' ' + (cy + bal[0][1] * r).toFixed(1) + 'L' + (cx + bal[4][0] * r).toFixed(1) + ' ' + (cy + bal[4][1] * r).toFixed(1), LT, 1, ' stroke-dasharray="2 3"')
+      + bal.map(p => dot((cx + p[0] * r).toFixed(1), (cy + p[1] * r).toFixed(1), gr, ST)).join('');
+
+    const spaceFigs = [
+      /* 1 연주 시차 — 6개월 간격 지구에서 본 가까운 별 */
+      svg([[222, 18, 1.2], [232, 46, 1], [214, 88, 1.4], [230, 106, 1], [200, 26, 1], [196, 100, 1.1], [110, 104, 1], [100, 14, 1]].map(p => dot(p[0], p[1], p[2], LT, .7)).join('')
+        + '<ellipse cx="52" cy="60" rx="16" ry="40" fill="none" stroke="' + LN + '" stroke-width="1.4" stroke-dasharray="3 4"/>'
+        + ln('M52 60H176', LN, 1.2) + ln('M52 20L176 60', LT, 1.3, ' stroke-dasharray="4 3" opacity=".8"') + ln('M52 100L176 60', LT, 1.3, ' stroke-dasharray="4 3" opacity=".8"')
+        + ln('M142 60A34 34 0 0 1 143.6 49.6', ST, 2.2) + tx(150, 30, '연주 시차', ST, 11.5)
+        + dot(52, 60, 12, ST, .25) + dot(52, 60, 7, ST) + dot(52, 20, 5, '#5aa0e6') + dot(52, 100, 5, '#5aa0e6')
+        + star(176, 60, 5.5) + tx(20, 64, '태양', LT, 10.5) + tx(74, 18, '지구', LT, 10.5) + tx(176, 86, '별', LT, 10.5), '지구가 태양을 돌며 6개월 간격으로 가까운 별을 보는 그림 — 연주 시차'),
+      /* 2 별의 밝기와 등급 — 1등급이 가장 밝다 */
+      svg([[26, 13], [66, 10], [104, 7.6], [140, 5.6], [174, 4.1], [206, 3]].map((p, i) => star(p[0], 48, p[1]) + tx(p[0], 90, (i + 1) + '등급', LT, 11)).join('')
+        + ln('M44 106H192', LN, 1.6) + tx(22, 110, '밝다', ST, 11) + tx(216, 110, '어둡다', LT, 11), '1등급부터 6등급까지 별의 밝기'),
+      /* 3 별의 색 — 표면 온도가 높을수록 파란색 */
+      svg([['#9bb0ff', '청'], ['#b9c9ff', '청백'], ['#e6ecff', '백'], ['#fff6d8', '황백'], ['#ffe08a', '황'], ['#ffb46b', '주황'], ['#ff8a65', '적']].map((c, i) => {
+          const x = 30 + i * 30; return dot(x, 48, 14.5, c[0], .22) + dot(x, 48, 10, c[0]) + tx(x, 80, c[1], LT, 10.5); }).join('')
+        + ln('M30 98H210', LN, 1.6) + tx(30, 114, '높다', '#9bb0ff', 11) + tx(120, 114, '표면 온도', LT, 11) + tx(210, 114, '낮다', '#ff8a65', 11), '별의 색과 표면 온도 — 청색에서 적색으로'),
+      /* 4 우리은하 — 옆에서 본 모습, 태양계 자리 */
+      svg('<ellipse cx="120" cy="54" rx="104" ry="40" fill="none" stroke="' + LN + '" stroke-width="1.2" stroke-dasharray="2 5"/>'
+        + [[40, 30], [196, 26], [64, 86], [180, 84], [92, 20], [150, 90]].map(p => dot(p[0], p[1], 1.8, ST, .8)).join('')
+        + '<ellipse cx="120" cy="54" rx="98" ry="9" fill="#6f7fc0" opacity=".55"/><ellipse cx="120" cy="54" rx="98" ry="4" fill="#c9d3ff" opacity=".35"/>'
+        + '<ellipse cx="120" cy="54" rx="24" ry="16" fill="' + ST + '" opacity=".35"/><ellipse cx="120" cy="54" rx="13" ry="9" fill="#fff1c4" opacity=".85"/>'
+        + '<circle cx="170" cy="54" r="6" fill="none" stroke="' + ST + '" stroke-width="1.6"/>' + dot(170, 54, 2.6, '#fff') + ln('M170 46V33', ST, 1.4) + tx(170, 28, '태양계', ST, 11)
+        + ln('M22 104H218', LT, 1.2) + head(20, 104, 180, LT, 5) + head(220, 104, 0, LT, 5)
+        + '<rect x="82" y="97" width="76" height="14" fill="#101c38"/>' + tx(120, 108, '약 10만 광년', LT, 11), '옆에서 본 우리은하와 태양계의 위치'),
+      /* 5 성운과 성단 */
+      svg([[22, 34, 2], [36, 26, 1.6], [50, 38, 2.4], [30, 52, 1.8], [46, 58, 2.2], [60, 48, 1.5], [24, 70, 1.6], [40, 72, 2], [56, 68, 1.7], [62, 28, 1.4], [16, 50, 1.4], [48, 82, 1.5]]
+          .map(p => dot(p[0], p[1], p[2], '#cfdcff')).join('')
+        + glob
+        + dot(190, 46, 20, '#b46cc4', .35) + dot(208, 58, 18, '#e07a9f', .3) + dot(196, 64, 14, '#6c8fd8', .32) + dot(212, 40, 12, '#c58be0', .28) + star(198, 50, 2.6, '#fff') + star(214, 64, 1.8, '#fff')
+        + tx(40, 106, '산개 성단', LT, 11) + tx(120, 106, '구상 성단', LT, 11) + tx(202, 106, '성운', LT, 11), '산개 성단, 구상 성단, 성운'),
+      /* 6 우주 팽창 — 풍선이 커지면 점 사이가 멀어진다 */
+      svg(balloon(52, 48, 22, 2.2) + ln('M86 50H116', LT, 1.8) + head(119, 50, 0, LT) + tx(102, 40, '시간', LT, 10.5) + balloon(172, 46, 38, 2.8),
+        '부풀어 오르는 풍선 위 점들 사이가 멀어지는 그림 — 우주 팽창')
+    ];
+    return { '전기와 자기':{ bg:'#faf4e6', list:elecFigs }, '별과 우주':{ bg:'#101c38', list:spaceFigs } };
+  })();
+
   /* ── 자리 만들기 ── */
   const H2 = window.H2 = { prof:null };
   const SEL = {};   /* 학년 → 고른 단원 key (탭) */
@@ -3534,6 +3732,12 @@ body.teacher #v-home #roomProgress .ic,body.teacher #v-home #roomTools .ic,body.
   H2.today = function(){
     const box = q('#today'); if(!box) return;
     const g = grade, prof = H2.prof, { rows, cls, own } = rowsFor(g, prof), last = rows[0], td = today();
+    /* 2026-11-13: 「최근 수업」 칸은 띄우지 않는다 — 학년 전체(N학년 최근 수업)도, 로그인한 학생의 우리 반 지난 수업도.
+       이 칸을 숨기고 그 자리에 나의 공간을 크게(H2.mine big). 아래 그리는 코드는 다시 켤 때를 위해 남겨 둠
+       (우리 반 기록만 다시 띄우려면: heroOn = !!(prof && String(prof.grade) === g) && (LOGS === null || own)) */
+    const heroOn = false;
+    const top = q('#h2top'); if(top) top.classList.toggle('nohero', !heroOn);
+    if(!heroOn){ box.innerHTML = ''; return; }
     const u0 = curUnit(g, rows), C = ucOf(u0);
     box.style.setProperty('--u', C.c); box.hidden = false;
     if(LOGS === null){ box.innerHTML = deco(C.deco); return; }
@@ -3571,24 +3775,51 @@ body.teacher #v-home #roomProgress .ic,body.teacher #v-home #roomTools .ic,body.
     const box = q('#h2exam'); if(!box) return;
     const g = grade, ex = nextExam();
     const items = ((typeof EXAM_PACK !== 'undefined' && EXAM_PACK[g]) || []).filter(it => (it.url || '').trim())
-      .map(it => lbtn(it.url, 'doc', esc(it.t.replace(/^시험 대비\s*·\s*/, '')), '문제와 핵심 정리 받기'));
+      .map(it => lbtn(it.url, 'doc', esc(it.t.replace(/^시험 대비\s*·\s*/, '')), esc(it.d || '문제와 핵심 정리 받기')));
     const rc = q('#roomRecall');
     if(g === '2' && rc) items.push(lbtn(rc.href, 'pen', '단권화 빈칸 복습', '전기와 자기 손글씨 노트'));
     let h = '';
     if(ex){ const dd = ddayOf(ex); h += '<div class="exk">' + esc(ex.t) + '까지</div><div class="exd">' + (dd === 0 ? 'D-DAY' : 'D-' + dd) + '</div><div class="exdate">' + esc(ex.d) + '</div>'; }
     else h += '<div class="exk">시험 대비</div><div class="exdate">다음 시험 일정은 아직 없어요</div>';
-    h += items.length ? items.join('') : '<button type="button" class="lbtn" data-h2go="eval">' + ic('cal') + '<span class="t"><b>평가 계획과 일정</b><small>시험 범위 · 수행평가 · 준비물</small></span>' + GO + '</button>';
+    h += items.length ? items.join('') : '<button type="button" class="lbtn tonly" data-h2go="eval">' + ic('cal') + '<span class="t"><b>평가 계획과 일정</b><small>시험 범위 · 수행평가 · 준비물</small></span>' + GO + '</button>';
     box.innerHTML = h;
     const t = q('#tdd'); if(t) t.textContent = ex ? ex.t.replace('고사', '') + ' D-' + ddayOf(ex) : '';
   };
 
   /* ── 나의 공간 ── */
+  let qWait = 0; const QW = () => (document.body.classList.contains('teacher') ? qWait : 0);
+  window.addEventListener('qna-loaded', e => { qWait = e.detail.teacher ? e.detail.waiting : 0; H2.mine(); });
   H2.mine = function(){
     const box = q('#h2mine'); if(!box) return;
     const hrefOf = s => { const a = q('#v-home .room.' + s); return a ? a.getAttribute('href') : ''; };
     const badge = q('#mineBadge'), unseen = badge && !badge.hidden ? +badge.textContent || 0 : 0;
+    /* 우리 반 수업 칸이 없으면(nohero) 그 자리에 크게 — 단원 색 바탕 + 흰 타일 */
+    const big = !!q('#h2top.nohero');
+    box.classList.toggle('big', big);
+    if(big){
+      const g = grade, prof = H2.prof, C = ucOf(curUnit(g, rowsFor(g, prof).rows));
+      box.style.setProperty('--u', C.c); box.style.setProperty('--ul', C.lo);
+      const tile = (href, k, b, s, attr) => (href ? '<a class="mtile" href="' + esc(href) + '" target="_blank" rel="noopener">' : '<button type="button" class="mtile"' + (attr || '') + '>')
+        + '<span class="mi">' + ic(k) + '</span><span class="mt"><b>' + b + '</b><small>' + s + '</small></span>' + (href ? '</a>' : '</button>');
+      let sub = '';
+      if(prof && String(prof.grade) === g){
+        const nx = nextSlot(clsOf(prof));
+        sub = '<div class="msub">' + esc(clsOf(prof)) + (nx ? ' · 다음 과학 시간 <b>' + (nx.today ? '오늘' : md(nx.ymd)) + ' ' + nx.per + '교시</b>' : '') + '</div>';
+      } else if(!prof) sub = '<div class="msub"><button type="button" class="mlog" data-stu="in">로그인</button>하면 피드백 우편함이 열리고 우리 반 다음 과학 시간이 보여요.</div>';
+      let hb = deco(C.deco) + '<h2 class="mh">나의 공간</h2>' + sub + '<div class="mgrid">'
+        + '<div class="mtile mt-tree"><a class="mt-main" href="' + esc(hrefOf('r-tree')) + '" target="_blank" rel="noopener"><span class="mi">' + ic('leaf') + '</span><span class="mt"><b>질문나무</b><small>궁금한 것을 질문으로</small></span></a>'
+          + '<button type="button" class="mt-sub" data-h2go="qna">자유 질문게시판' + (QW() ? '<span class="nb">' + QW() + '</span>' : '') + ' <span class="arr">›</span></button></div>'
+        + tile(hrefOf('r-stamp'), 'stamp', '칭찬 도장판', '내 도장 · 교환소')
+        + (prof ? tile('', 'mail', '피드백 우편함' + (unseen ? '<span class="nb">' + unseen + '</span>' : ''), '피드백 · 내 제출물', ' data-h2go="mine"')
+                : tile('', 'mail', '피드백 우편함', '로그인하면 열려요', ' data-stu="in"'));
+      if(grade === '1') hb += tile(hrefOf('r-sgh'), 'code', 'Studentgithub', '만든 시뮬레이터 올리기');
+      box.innerHTML = hb + '</div>';
+      return;
+    }
+    box.style.removeProperty('--u'); box.style.removeProperty('--ul');
     let h = '<div class="ph"><h2>나의 공간</h2></div>'
       + lbtn(hrefOf('r-tree'), 'leaf', '질문나무', '궁금한 것을 질문으로')
+      + '<button type="button" class="lbtn" data-h2go="qna">' + ic('note') + '<span class="t"><b>자유 질문게시판' + (QW() ? '<span class="nb">' + QW() + '</span>' : '') + '</b><small>무엇이든 묻고 선생님 답 받기</small></span>' + GO + '</button>'
       + lbtn(hrefOf('r-stamp'), 'stamp', '칭찬 도장판', '내 도장 · 교환소');
     h += H2.prof
       ? '<button type="button" class="lbtn" data-h2go="mine">' + ic('mail') + '<span class="t"><b>피드백 우편함' + (unseen ? '<span class="nb">' + unseen + '</span>' : '') + '</b><small>피드백 · 내 제출물</small></span>' + GO + '</button>'
@@ -3608,9 +3839,12 @@ body.teacher #v-home #roomProgress .ic,body.teacher #v-home #roomTools .ic,body.
     const tabs = '<div class="utabs' + (M.length < 2 ? ' one' : '') + '" role="tablist">' + (M.length < 2 ? '' : M.map(u => '<button type="button" class="utab" role="tab" data-unit="' + esc(u.key) + '" aria-selected="' + (u === sel) + '" style="--u:' + ucOf(u).c + '">'
       + esc(u.name) + '<small>' + u.lessons.length + '차시</small></button>').join('')) + '</div>';
     const n = sel.lessons.filter(L => done.has(L.path)).length, tot = sel.lessons.length;
+    const FG = FIG[sel.key];
     const card = L => {
-      const isNow = nowL === L, isDone = done.has(L.path), pg = pageOf(L, !!H2.prof);
-      return '<article class="lcard' + (isNow ? ' now' : isDone ? ' done' : '') + '"><div class="lc-top"><span class="lno">' + L.n + '</span>'
+      const isNow = nowL === L, isDone = done.has(L.path), pg = pageOf(L, !!H2.prof), fig = FG && FG.list[L.n - 1];
+      return '<article class="lcard' + (isNow ? ' now' : isDone ? ' done' : '') + '">'
+        + (fig ? '<div class="lfig" style="background:' + FG.bg + '">' + fig + '</div>' : '')
+        + '<div class="lc-top"><span class="lno">' + L.n + '</span>'
         + (isNow ? '<span class="lst now">오늘</span>' : isDone ? '<span class="lst">' + ic('check', 1) + '수업함</span>' : '') + '</div>'
         + '<h3>' + esc(L.t) + '</h3><div class="lacts">'
         + A(L.url, ic('board', 1) + '칠판', 'sbtn pri')
@@ -3639,7 +3873,9 @@ body.teacher #v-home #roomProgress .ic,body.teacher #v-home #roomTools .ic,body.
 
   home.addEventListener('click', e => {
     const t = e.target.closest('[data-unit]'); if(t){ SEL[grade] = t.dataset.unit; H2.units(); return; }
-    const m = e.target.closest('[data-h2go]'); if(m && typeof show === 'function') show(m.dataset.h2go);
+    const m = e.target.closest('[data-h2go]'); if(!m) return;
+    if(m.dataset.h2go === 'mine'){ const r = q('#roomMine'); if(r){ r.click(); return; } }   /* 우편함은 방 버튼이 paintMine·loadMine 까지 부른다 */
+    if(typeof show === 'function') show(m.dataset.h2go);
   });
   const mo = new MutationObserver(() => H2.mine());
   ['#roomMine', '#mineBadge'].forEach(s => { const el = q(s); if(el) mo.observe(el, { attributes:true, childList:true, characterData:true, subtree:true }); });
@@ -3649,7 +3885,7 @@ body.teacher #v-home #roomProgress .ic,body.teacher #v-home #roomTools .ic,body.
 
   /* ── 위 막대 ── */
   const tb = document.createElement('div'); tb.className = 'topbar';
-  tb.innerHTML = '<div class="topin"><a class="brand" href="./"><span class="mk" aria-hidden="true"></span><b>해누리 과학 시간</b></a></div>';
+  tb.innerHTML = '<div class="topin"><a class="brand" href="./"><img class="mk" src="haenuri-mark.webp" alt="해누리중 마크" width="36" height="36"><b>해누리 과학 시간</b></a></div>';
   document.body.insertBefore(tb, document.body.firstChild);
   const tin = tb.firstChild;
   const gr = q('#grade'); if(gr) tin.appendChild(gr);
@@ -3680,6 +3916,255 @@ body.teacher #v-home #roomProgress .ic,body.teacher #v-home #roomTools .ic,body.
   H2.render();
   loadLogs().then(() => H2.render());
   document.addEventListener('visibilitychange', () => { if(!document.hidden && Date.now() - loadedAt > 180000) loadLogs().then(() => H2.render()); });
+})();
+</script>
+<style id="qna-css">
+/* ══════════ 자유 질문게시판 (2026-11-15) ══════════ */
+.qa-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.qa-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.qa-tab{font:700 14px var(--body);padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink-dim);cursor:pointer}
+.qa-tab:hover{border-color:var(--gc);color:var(--gc)}
+.qa-tab[aria-selected="true"]{background:var(--gc);border-color:var(--gc);color:#fff}
+.qa-tab .n{font-weight:600;opacity:.75;margin-left:4px}
+.qa-search{flex:1;min-width:160px;font:500 14.5px var(--body);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.qa-write{display:inline-flex;align-items:center;gap:6px;font:700 15px var(--body);padding:10px 18px;border-radius:10px;border:0;background:var(--gc);color:#fff;cursor:pointer}
+.qa-write:hover{filter:brightness(1.08)}
+.qa-form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.qa-form[hidden]{display:none}
+.qa-form label{font-size:13.5px;font-weight:700;color:var(--ink-dim)}
+.qa-form input[type=text],.qa-form textarea{font:500 15px/1.6 var(--body);padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+.qa-form textarea{min-height:130px;resize:vertical}
+.qa-form .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qa-form .sec{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink-dim);cursor:pointer}
+.qa-form .msg{font-size:13.5px;color:#c2410c;flex:1}
+.qa-btn{font:700 14px var(--body);padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.qa-btn.pri{background:var(--gc);border-color:var(--gc);color:#fff}
+.qa-btn.warn{color:#b3423a}
+.qa-btn:disabled{opacity:.5;cursor:default}
+.qa-list{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.qa-head,.qa-row{display:grid;grid-template-columns:56px 92px minmax(0,1fr) 120px 74px;align-items:center;gap:10px;padding:12px 16px}
+.qa-head{font-size:13px;font-weight:700;color:var(--ink-mute);background:#f6f7f9;border-bottom:1px solid var(--line)}
+.qa-row{border-top:1px solid var(--line-soft);cursor:pointer;width:100%;text-align:left;background:#fff;border-left:0;border-right:0;border-bottom:0;font:inherit;color:var(--ink)}
+.qa-row:first-of-type{border-top:0}
+.qa-row:hover{background:#fafbfc}
+.qa-row .no{font-size:13.5px;color:var(--ink-mute);font-variant-numeric:tabular-nums;text-align:center}
+.qa-st{justify-self:start;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-mute);white-space:nowrap}
+.qa-st.done{background:var(--gc);border-color:var(--gc);color:#fff}
+.qa-row .tt{font-size:15.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.qa-row .tt .tag{flex:none;font-size:11.5px;font-weight:700;color:var(--ink-mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.qa-row .tt .tag.me{color:var(--gc);border-color:var(--gc)}
+.qa-row .tt .tag.hid{color:#b3423a;border-color:#e7b8b3}
+.qa-row .who,.qa-row .dt{font-size:13px;color:var(--ink-mute);white-space:nowrap}
+.qa-row[aria-expanded="true"]{background:#f6f8fa}
+.qa-det{border-top:1px solid var(--line-soft);background:#fbfcfd;padding:18px 20px 20px 82px}
+.qa-q{font-size:15.5px;line-height:1.75;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.qa-a{margin-top:16px;border-left:4px solid var(--gc);background:#fff;border-radius:0 12px 12px 0;padding:14px 16px}
+.qa-a .ah{font-size:13px;font-weight:800;color:var(--gc);margin-bottom:6px}
+.qa-a .ab{font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.qa-wait{margin-top:14px;font-size:14px;color:var(--ink-mute)}
+.qa-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.qa-acts textarea{flex:1 1 100%;min-height:110px;font:500 15px/1.6 var(--body);padding:10px 12px;border:1px solid var(--line);border-radius:10px;resize:vertical}
+.qa-acts .msg{font-size:13.5px;color:var(--ink-mute)}
+.qa-empty{padding:40px 16px;text-align:center;color:var(--ink-mute);font-size:15px}
+.qa-pager{display:flex;justify-content:center;gap:4px;margin-top:14px;flex-wrap:wrap}
+.qa-pager button{min-width:36px;font:600 14px var(--body);padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink-dim);cursor:pointer}
+.qa-pager button[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+@media(max-width:700px){
+  .qa-head{display:none}
+  .qa-row{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"st tt" "st meta";row-gap:2px;padding:12px 14px}
+  .qa-row .no{display:none}.qa-st{grid-area:st;align-self:start}.qa-row .tt{grid-area:tt;white-space:normal}
+  .qa-row .who{grid-area:meta}.qa-row .dt{grid-area:meta;justify-self:end}
+  .qa-det{padding:14px}
+}
+/* 나의 공간 「질문나무」 칸 안 자유 질문게시판 입구 */
+.mtile.mt-tree{cursor:default;gap:10px}
+.mtile.mt-tree .mt-main{display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:inherit;text-decoration:none;width:100%}
+.mtile.mt-tree .mt-sub{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:auto;font:700 13.5px var(--body);padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--ul,#f3f5f7);color:var(--u,var(--ink));cursor:pointer}
+.mtile.mt-tree .mt-sub:hover{background:var(--u,var(--ink));border-color:var(--u,var(--ink));color:#fff}
+.mtile.mt-tree .mt-sub .nb{margin-left:auto}
+@media(max-width:700px){.mtile.mt-tree{flex-wrap:wrap}.mtile.mt-tree .mt-main{flex-direction:row;align-items:center}}
+</style>
+<script id="qna-board">
+/* ══════════ 자유 질문게시판 (2026-11-15) ══════════
+   서버: hmzk qna_posts (자유질문_SETUP.sql). 쓰기는 함수(qna_ask·qna_edit·qna_delete·qna_answer·qna_hide)로만.
+   로그인: 학생 = 질문나무 계정(supabase 기본 키) · 선생님 = 진도 트래커(sc_prog_session) 또는 도장판 교사 로그인.
+   화면에는 이름을 보여 주지 않는다(「2학년 3반 학생」). 이름은 서버에 저장하지도 않는다. */
+(function(){
+  const box = document.getElementById('v-qna'); if(!box) return;
+  const URL0 = 'https://hmzklbrksfdhzsgwzfyg.supabase.co', KEY = 'sb_publishable_OFVhbjVPbJiMWXVz2nKQuw_m6RmVVZE';
+  const KEYS = ['sb-hmzklbrksfdhzsgwzfyg-auth-token', 'sc_prog_session'];
+  const $q = s => box.querySelector(s);
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const PER = 15;
+  const ST = { rows:[], tab:'all', page:1, open:null, me:null, err:'' };
+
+  /* ── 로그인 토큰 (진도 트래커 형식 · supabase-js 형식) ── */
+  function read(k){ try { const j = JSON.parse(localStorage.getItem(k)); return j && j.refresh_token ? j : null; } catch(e){ return null; } }
+  async function token(k){
+    const s = read(k); if(!s) return null;
+    if((s.expires_at || 0) - 60 > Date.now() / 1000) return s.access_token;
+    try {
+      const r = await fetch(URL0 + '/auth/v1/token?grant_type=refresh_token', { method:'POST', headers:{ apikey:KEY, 'Content-Type':'application/json' }, body:JSON.stringify({ refresh_token:s.refresh_token }) });
+      const j = r.ok ? await r.json() : null; if(!j || !j.access_token) return null;
+      s.access_token = j.access_token; s.refresh_token = j.refresh_token;
+      s.expires_at = j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600);
+      if('expires_in' in s) s.expires_in = j.expires_in || 3600;
+      if(j.user) s.user = j.user;
+      try { localStorage.setItem(k, JSON.stringify(s)); } catch(e){}
+      return s.access_token;
+    } catch(e){ return null; }
+  }
+  const subOf = t => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch(e){ return ''; } };
+  async function rpc(name, args, tok){
+    const r = await fetch(URL0 + '/rest/v1/rpc/' + name, { method:'POST', headers:{ apikey:KEY, Authorization:'Bearer ' + (tok || KEY), 'Content-Type':'application/json' }, body:JSON.stringify(args || {}) });
+    const j = await r.json().catch(() => null);
+    if(!r.ok) throw new Error((j && (j.message || j.hint)) || ('실패 (' + r.status + ')'));
+    return j;
+  }
+  /* 누가 보고 있나 — 선생님 토큰이 있으면 그것을, 없으면 학생 토큰 */
+  async function whoami(){
+    let first = null;
+    for(const k of KEYS){
+      const t = await token(k); if(!t) continue;
+      let teacher = false; try { teacher = await rpc('qna_am_teacher', {}, t) === true; } catch(e){}
+      const me = { tok:t, uid:subOf(t), teacher, key:k };
+      if(teacher) return me;
+      if(!first) first = me;
+    }
+    return first;
+  }
+  const studentTok = async () => { const t = await token(KEYS[0]); return t ? { tok:t, uid:subOf(t) } : null; };
+
+  /* ── 불러오기 ── */
+  async function load(){
+    ST.me = await whoami();
+    try {
+      const r = await fetch(URL0 + '/rest/v1/qna_posts?select=id,owner,grade,cls,title,body,secret,hidden,answer,answered_at,created_at&order=created_at.desc&limit=400',
+        { headers:{ apikey:KEY, Authorization:'Bearer ' + (ST.me ? ST.me.tok : KEY) } });
+      const j = await r.json().catch(() => null);
+      if(!r.ok) throw new Error(r.status === 404 ? '게시판 서버가 아직 준비되지 않았어요' : ((j && j.message) || '불러오지 못했어요'));
+      ST.rows = Array.isArray(j) ? j : []; ST.err = '';
+    } catch(e){ ST.rows = []; ST.err = e.message || String(e); }
+    paint();
+    window.dispatchEvent(new CustomEvent('qna-loaded', { detail:{ waiting:ST.rows.filter(x => !x.answer && !x.hidden).length, teacher:!!(ST.me && ST.me.teacher) } }));
+  }
+
+  /* ── 그리기 ── */
+  const dt = s => { const d = new Date(s); return (d.getMonth() + 1) + '/' + d.getDate(); };
+  const who = x => (ST.me && x.owner === ST.me.uid) ? '내 질문' : (x.grade && x.cls ? x.grade + '학년 ' + x.cls + '반 학생' : '선생님');
+  const lockSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="비밀글"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  function filtered(){
+    const s = ($q('#qaSearch').value || '').trim().toLowerCase();
+    return ST.rows.filter(x => {
+      if(ST.tab === 'wait' && x.answer) return false;
+      if(ST.tab === 'done' && !x.answer) return false;
+      if(ST.tab === 'mine' && !(ST.me && x.owner === ST.me.uid)) return false;
+      return !s || (x.title + ' ' + x.body + ' ' + (x.answer || '')).toLowerCase().includes(s);
+    });
+  }
+  function paint(){
+    const mineN = ST.me ? ST.rows.filter(x => x.owner === ST.me.uid).length : 0;
+    const cnt = { all:ST.rows.length, wait:ST.rows.filter(x => !x.answer).length, done:ST.rows.filter(x => x.answer).length, mine:mineN };
+    box.querySelectorAll('.qa-tab').forEach(b => { b.setAttribute('aria-selected', b.dataset.tab === ST.tab); const n = b.querySelector('.n'); if(n) n.textContent = cnt[b.dataset.tab]; });
+    const list = $q('#qaList'), pager = $q('#qaPager');
+    if(ST.err){ list.innerHTML = '<div class="qa-empty">' + E(ST.err) + '</div>'; pager.innerHTML = ''; return; }
+    const rows = filtered(), pages = Math.max(1, Math.ceil(rows.length / PER));
+    if(ST.page > pages) ST.page = pages;
+    const part = rows.slice((ST.page - 1) * PER, ST.page * PER), total = ST.rows.length;
+    if(!rows.length){
+      list.innerHTML = '<div class="qa-empty">' + (ST.tab === 'mine' && !ST.me ? '로그인하면 내가 올린 질문이 여기에 모여요.' : ST.rows.length ? '찾는 질문이 없어요.' : '아직 올라온 질문이 없어요. 첫 질문을 올려 보세요.') + '</div>';
+      pager.innerHTML = ''; return;
+    }
+    list.innerHTML = '<div class="qa-head"><span style="text-align:center">번호</span><span>상태</span><span>제목</span><span>쓴 사람</span><span>날짜</span></div>'
+      + part.map(x => {
+        const no = total - ST.rows.indexOf(x), open = ST.open === x.id, mine = ST.me && x.owner === ST.me.uid;
+        return '<button type="button" class="qa-row" data-id="' + x.id + '" aria-expanded="' + open + '"><span class="no">' + no + '</span>'
+          + '<span class="qa-st' + (x.answer ? ' done' : '') + '">' + (x.answer ? '답변 완료' : '답변 대기') + '</span>'
+          + '<span class="tt">' + (x.secret ? lockSvg : '') + '<span style="overflow:hidden;text-overflow:ellipsis">' + E(x.title) + '</span>'
+          + (mine ? '<span class="tag me">내 글</span>' : '') + (x.hidden ? '<span class="tag hid">숨김</span>' : '') + '</span>'
+          + '<span class="who">' + E(who(x)) + '</span><span class="dt">' + dt(x.created_at) + '</span></button>'
+          + (open ? detail(x) : '');
+      }).join('');
+    pager.innerHTML = pages > 1 ? Array.from({ length:pages }, (_, i) => '<button type="button" data-page="' + (i + 1) + '" aria-current="' + (ST.page === i + 1) + '">' + (i + 1) + '</button>').join('') : '';
+  }
+  function detail(x){
+    const mine = ST.me && x.owner === ST.me.uid, teacher = ST.me && ST.me.teacher;
+    let h = '<div class="qa-det" data-det="' + x.id + '"><div class="qa-q">' + E(x.body) + '</div>';
+    h += x.answer ? '<div class="qa-a"><div class="ah">선생님 답변 · ' + dt(x.answered_at) + '</div><div class="ab">' + E(x.answer) + '</div></div>'
+                  : '<div class="qa-wait">선생님 답변을 기다리는 중이에요.</div>';
+    if(teacher){
+      h += '<div class="qa-acts"><textarea data-ans="' + x.id + '" placeholder="답변 쓰기 — 비우고 저장하면 답변이 지워져요">' + E(x.answer || '') + '</textarea>'
+        + '<button type="button" class="qa-btn pri" data-act="answer" data-id="' + x.id + '">답변 저장</button>'
+        + '<button type="button" class="qa-btn" data-act="hide" data-id="' + x.id + '" data-v="' + (!x.hidden) + '">' + (x.hidden ? '숨김 풀기' : '숨기기') + '</button>'
+        + '<button type="button" class="qa-btn warn" data-act="del" data-id="' + x.id + '">지우기</button><span class="msg"></span></div>';
+    } else if(mine && !x.answer){
+      h += '<div class="qa-acts"><button type="button" class="qa-btn" data-act="edit" data-id="' + x.id + '">고치기</button>'
+        + '<button type="button" class="qa-btn warn" data-act="del" data-id="' + x.id + '">지우기</button><span class="msg">답변이 달리기 전까지 고치거나 지울 수 있어요.</span></div>';
+    }
+    return h + '</div>';
+  }
+
+  /* ── 쓰기 칸 ── */
+  const form = $q('#qaForm');
+  let editId = null;
+  function openForm(x){
+    editId = x ? x.id : null;
+    $q('#qaT').value = x ? x.title : ''; $q('#qaB').value = x ? x.body : ''; $q('#qaS').checked = x ? !!x.secret : false;
+    $q('#qaGo').textContent = x ? '고친 내용 저장' : '질문 올리기'; $q('#qaMsg').textContent = '';
+    form.hidden = false; $q('#qaT').focus();
+  }
+  $q('#qaWrite').addEventListener('click', async () => {
+    const s = await studentTok();
+    if(!s){ const b = document.querySelector('[data-stu="in"]'); if(b) b.click(); return; }
+    openForm(null);
+  });
+  $q('#qaCancel').addEventListener('click', () => { form.hidden = true; editId = null; });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const t = $q('#qaT').value.trim(), b = $q('#qaB').value.trim(), sec = $q('#qaS').checked, msg = $q('#qaMsg'), go = $q('#qaGo');
+    if(t.length < 2){ msg.textContent = '제목을 두 글자 넘게 써 주세요'; return; }
+    if(b.length < 5){ msg.textContent = '궁금한 내용을 조금 더 써 주세요(5자 이상)'; return; }
+    const s = await studentTok(); if(!s){ msg.textContent = '로그인이 풀렸어요. 다시 로그인해 주세요'; return; }
+    go.disabled = true; msg.textContent = '올리는 중…';
+    try {
+      if(editId) await rpc('qna_edit', { p_id:editId, p_title:t, p_body:b, p_secret:sec }, s.tok);
+      else ST.open = await rpc('qna_ask', { p_title:t, p_body:b, p_secret:sec }, s.tok);
+      form.hidden = true; editId = null; ST.tab = 'all'; ST.page = 1; $q('#qaSearch').value = '';
+      await load();
+      if(typeof toast === 'function') toast('질문을 올렸어요. 선생님이 답하면 여기에 보여요');
+    } catch(ex){ msg.textContent = ex.message || String(ex); }
+    go.disabled = false;
+  });
+
+  /* ── 누르기 ── */
+  box.addEventListener('click', async e => {
+    const tab = e.target.closest('.qa-tab'); if(tab){ ST.tab = tab.dataset.tab; ST.page = 1; ST.open = null; paint(); return; }
+    const pg = e.target.closest('[data-page]'); if(pg){ ST.page = +pg.dataset.page; ST.open = null; paint(); $q('#qaList').scrollIntoView({ block:'start', behavior:'smooth' }); return; }
+    const row = e.target.closest('.qa-row'); if(row){ const id = +row.dataset.id; ST.open = ST.open === id ? null : id; paint(); return; }
+    const act = e.target.closest('[data-act]'); if(!act) return;
+    const id = +act.dataset.id, x = ST.rows.find(r => r.id === id), msgEl = act.parentElement.querySelector('.msg');
+    if(act.dataset.act === 'edit'){ openForm(x); form.scrollIntoView({ block:'start', behavior:'smooth' }); return; }
+    if(act.dataset.act === 'del' && !confirm('이 질문을 지울까요? 되돌릴 수 없어요.')) return;
+    const tok = act.dataset.act === 'del' && !(ST.me && ST.me.teacher) ? (await studentTok() || {}).tok : (ST.me && ST.me.tok);
+    if(!tok){ if(msgEl) msgEl.textContent = '로그인이 풀렸어요'; return; }
+    act.disabled = true; if(msgEl) msgEl.textContent = '저장하는 중…';
+    try {
+      if(act.dataset.act === 'answer') await rpc('qna_answer', { p_id:id, p_answer:box.querySelector('textarea[data-ans="' + id + '"]').value }, tok);
+      else if(act.dataset.act === 'hide') await rpc('qna_hide', { p_id:id, p_hidden:act.dataset.v === 'true' }, tok);
+      else if(act.dataset.act === 'del'){ await rpc('qna_delete', { p_id:id }, tok); ST.open = null; }
+      await load();
+    } catch(ex){ if(msgEl) msgEl.textContent = ex.message || String(ex); act.disabled = false; }
+  });
+  $q('#qaSearch').addEventListener('input', () => { ST.page = 1; paint(); });
+
+  /* 이 방을 열 때마다 새로 불러오기 · 로그인/로그아웃(위 막대가 바뀜) 뒤에도 */
+  new MutationObserver(() => { if(box.classList.contains('on')) load(); }).observe(box, { attributes:true, attributeFilter:['class'] });
+  const bar = document.getElementById('stubar');
+  if(bar) new MutationObserver(() => { if(box.classList.contains('on')) load(); }).observe(bar, { childList:true });
+  window.QNA = { load };
+  if(box.classList.contains('on')) load();
+  /* 선생님 화면: 첫 화면 「자유 질문게시판」 입구에 답 기다리는 글 수 */
+  if(document.body.classList.contains('teacher')) load();
 })();
 </script>
 <script src="solo-prompts.js"></script>

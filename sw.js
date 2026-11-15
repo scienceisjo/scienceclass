@@ -1,7 +1,7 @@
 /* 해누리 과학 시간 — 오프라인 대비 서비스 워커
    껍데기(HTML/아이콘)만 캐시합니다. 학습지·수업 페이지는 외부 링크라 인터넷이 필요해요. */
-const CACHE = 'science-class-v71';
-const SHELL = ['./', './index.html', './solo-prompts.js', './forest.js', './forest.css', './forest.html', './teacher.html', './guide/', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'science-class-v73';
+const SHELL = ['./', './index.html', './solo-prompts.js', './forest.js', './forest.css', './forest.html', './teacher.html', './guide/', './manifest.webmanifest', './icon-192.png', './icon-512.png', './haenuri-mark.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
