@@ -3789,6 +3789,9 @@ body.teacher #v-home .room.r-eval .ic,body.teacher #v-home .room.r-lab .ic,body.
       .map(it => lbtn(it.url, 'doc', esc(it.t.replace(/^시험 대비\s*·\s*/, '')), esc(it.d || '문제와 핵심 정리 받기')));
     const rc = q('#roomRecall');
     if(g === '2' && rc) items.push(lbtn(rc.href, 'pen', '단권화 빈칸 복습', '전기와 자기 손글씨 노트'));
+    /* 2026-11-24 랜덤 개념 디펜스(defense/) — 교사 화면은 칠판(뽑기·투표 결과), 학생 화면은 궁금해요 투표 */
+    if(g === '2'){ const tch = document.body.classList.contains('teacher');
+      items.push(lbtn(tch ? 'defense/' : 'defense/?vote=1', 'board', '랜덤 개념 디펜스', tch ? '칠판에서 뽑기, 궁금해요 투표 결과' : '설명 듣고 싶은 개념 고르기')); }
     let h = '';
     if(ex){ const dd = ddayOf(ex); h += '<div class="exk">' + esc(ex.t) + '까지</div><div class="exd">' + (dd === 0 ? 'D-DAY' : 'D-' + dd) + '</div><div class="exdate">' + esc(ex.d) + '</div>'; }
     else h += '<div class="exk">시험 대비</div><div class="exdate">다음 시험 일정은 아직 없어요</div>';
