@@ -376,7 +376,7 @@ body.stu{--bg:#f3f5f9;--ink:#141a26;--ink-dim:#4a5466;color-scheme:light;backgro
   <div class="tk" id="tk">
     <div class="tk-top">
       <div class="tk-topic"><span class="u" id="tkU"></span><b id="tkT"></b></div>
-      <a class="btn" id="tkNote" target="_blank" rel="noopener">강의 화면 열기</a>
+      <span class="acts" id="tkNotes"></span>
     </div>
     <div class="tk-mid">
       <svg class="ring" viewBox="0 0 440 440" width="440" height="440" aria-hidden="true"><circle class="bgc" cx="220" cy="220" r="196" stroke-width="26"/><circle class="fgc" id="tkRing" cx="220" cy="220" r="196" stroke-width="26" transform="rotate(-90 220 220)"/></svg>
@@ -478,7 +478,7 @@ body.stu{--bg:#f3f5f9;--ink:#141a26;--ink-dim:#4a5466;color-scheme:light;backgro
 
 <script>
 'use strict';
-const BUILD = 'v11-23 a';
+const BUILD = 'v11-24 a';
 const Q = new URLSearchParams(location.search);
 const MOCK = Q.has('mock');
 const $ = s => document.querySelector(s);
@@ -495,38 +495,26 @@ const LS = {
 };
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2600); }
 
-/* ══════════ 시험 범위 개념 — 개념 노트(손글씨 단권화) 장 제목을 따라 나눔. slide = 노트의 장 번호 ══════════ */
+/* ══════════ 시험 범위 — 차시 단위(2학년 과학A 진도표). 전기와 자기 7(마찰 전기와 정전기 유도는 한 칸), 별과 우주 3(우리은하 전)
+   notes = 그 차시의 개념 노트(손글씨 단권화) ══════════ */
 const EL = 'https://scienceisjo.github.io/electricity/', ST = 'https://scienceisjo.github.io/starandspace/';
 const UNITS = { e:{ n:'전기와 자기', c:'#ffb21e' }, s:{ n:'별과 우주', c:'#7aa7ff' } };
-const PARTS = {
-  p1:{ u:'e', n:'마찰 전기', note:EL + 'note-01-friction.html' },
-  p2:{ u:'e', n:'정전기 유도', note:EL + 'note-02-induction.html' },
-  p3:{ u:'e', n:'전류, 전압, 저항', note:EL + 'note-03-current.html' },
-  p4:{ u:'e', n:'옴의 법칙', note:EL + 'note-04-ohm.html' },
-  p5:{ u:'e', n:'저항의 직렬 연결과 병렬 연결', note:EL + 'note-05-series-parallel.html' },
-  p6:{ u:'e', n:'전기 에너지와 전력', note:EL + 'note-06-power.html' },
-  p7:{ u:'e', n:'자기장과 전류의 자기 작용', note:EL + 'note-07-magnetic-field.html' },
-  p8:{ u:'e', n:'코일이 받는 힘과 전동기', note:EL + 'note-08-motor.html' },
-  q1:{ u:'s', n:'별까지의 거리', note:ST + 'note-01-distance.html' },
-  q2:{ u:'s', n:'별의 밝기와 등급', note:ST + 'note-02-brightness.html' },
-  q3:{ u:'s', n:'별의 등급, 거리와 색', note:ST + 'note-03-magnitude-color.html' }
-};
 const TOPICS = [
-  ['e01','p1','마찰 전기와 대전',3], ['e02','p1','전기력',6], ['e03','p1','대전열 읽기',8],
-  ['e04','p2','정전기 유도',3], ['e05','p2','알루미늄 캔이 끌려오는 까닭',6], ['e06','p2','마찰 전기와 정전기 유도 비교',8], ['e07','p2','붙여 놓은 두 금속 구',9],
-  ['e08','p3','전류의 방향과 전자의 이동',6], ['e09','p3','물의 흐름 모형으로 보는 전압과 저항',7], ['e10','p3','저항을 정하는 요인',8], ['e11','p3','도체, 부도체, 반도체',10],
-  ['e12','p4','옴의 법칙',3], ['e13','p4','그래프 기울기로 저항 비교',5], ['e14','p4','전압이 일정할 때 전류와 저항',6],
-  ['e15','p5','직렬 연결',3], ['e16','p5','병렬 연결',4], ['e17','p5','전구를 하나 더 연결하면',5], ['e18','p5','하나가 끊기면, 생활 속 연결',6],
-  ['e19','p6','전기 에너지의 전환',3], ['e20','p6','소비 전력',4], ['e21','p6','전력량',5], ['e22','p6','에너지 효율, 백열전구와 LED',6],
-  ['e23','p7','자석 주위의 자기장',4], ['e24','p7','직선 도선 주위의 자기장',6], ['e25','p7','원형 도선과 코일의 자기장',7], ['e26','p7','전자석',8],
-  ['e27','p8','자기장 속 코일이 받는 힘',3], ['e28','p8','힘의 방향, 오른손바닥',4], ['e29','p8','힘의 방향을 바꾸려면',5], ['e30','p8','전동기가 도는 원리',6], ['e31','p8','스피커',7],
-  ['s01','q1','시차',3], ['s02','q1','연주 시차가 생기는 까닭',6], ['s03','q1','거리와 연주 시차',8], ['s04','q1','별까지의 거리 단위',10],
-  ['s05','q2','거리와 별의 밝기',6], ['s06','q2','밝기를 숫자로 나타낸 등급',7], ['s07','q2','등급 차와 밝기 비',9],
-  ['s08','q3','겉보기 등급과 절대 등급',3], ['s09','q3','10 pc보다 가까울까 멀까',5], ['s10','q3','별의 색과 표면 온도',7]
-].map(([id, p, t, sl]) => ({ id, p, t, sl, u:PARTS[p].u }));
+  ['e01', 'e', '마찰 전기와 정전기 유도', [['마찰 전기', EL + 'note-01-friction.html'], ['정전기 유도', EL + 'note-02-induction.html']]],
+  ['e02', 'e', '전류, 전압, 저항', [['', EL + 'note-03-current.html']]],
+  ['e03', 'e', '옴의 법칙', [['', EL + 'note-04-ohm.html']]],
+  ['e04', 'e', '직렬과 병렬', [['', EL + 'note-05-series-parallel.html']]],
+  ['e05', 'e', '소비 전력', [['', EL + 'note-06-power.html']]],
+  ['e06', 'e', '코일 주위의 자기장', [['', EL + 'note-07-magnetic-field.html']]],
+  ['e07', 'e', '전동기', [['', EL + 'note-08-motor.html']]],
+  ['s01', 's', '연주 시차', [['', ST + 'note-01-distance.html']]],
+  ['s02', 's', '별의 밝기와 등급', [['', ST + 'note-02-brightness.html']]],
+  ['s03', 's', '겉보기 등급, 절대 등급과 별의 색', [['', ST + 'note-03-magnitude-color.html']]]
+].map(([id, u, t, notes]) => ({ id, u, t, notes:notes.map(([n, h]) => ({ n, h })) }));
 const TOP = Object.fromEntries(TOPICS.map(x => [x.id, x]));
-const noteOf = x => PARTS[x.p].note + '#' + x.sl;
-const unitLab = x => UNITS[x.u].n + ' · ' + PARTS[x.p].n;
+const noteOf = x => x.notes[0].h;
+const unitLab = x => UNITS[x.u].n;
+const noteLinks = (x, cls) => x.notes.map(o => '<a class="' + cls + '" href="' + o.h + '" target="_blank" rel="noopener">' + (o.n ? o.n + ' 노트' : '개념 노트 열기') + '</a>').join('');
 const GRADE = 2;
 const CLASSES = [1, 2, 3, 4, 9, 10, 11, 12];   /* 2026 2학년 과학A 진도표 반 */
 
@@ -586,7 +574,7 @@ function mockRpc(name, a){
       case 'dfn_counts': {
         if (MK.voters < 23 && Math.random() < 0.85){
           const add = 1 + Math.floor(Math.random() * 3);
-          const fav = ['e12', 'e24', 's08', 'e16', 'e04', 's03', 'e21'];
+          const fav = ['e03', 'e06', 's03', 'e04', 'e01', 's01', 'e05'];
           for (let i = 0; i < add && MK.voters < 23; i++){ MK.voters++;
             const picks = new Set(); while (picks.size < 1 + Math.floor(Math.random() * 3)) picks.add(Math.random() < 0.7 ? pickOne(fav) : pickOne(TOPICS).id);
             picks.forEach(t => MK.votes[t] = (MK.votes[t] || 0) + 1); }
@@ -1121,7 +1109,7 @@ async function showLadder(ctx){
     await tween(ctx, 0.16, e => cd.inner.setAttribute('transform', 'scale(' + (1 - e) + ' 1)'), x => x);
     cd.inner.innerHTML = '';
     S('rect', { x:-gap / 2 + 12, y:-80, width:gap - 24, height:160, rx:18, fill:hi ? '#fff6dc' : '#dfe6f2', stroke:hi ? '#ffc83d' : '#8a93ab', 'stroke-width':hi ? 8 : 4 }, cd.inner);
-    TX(cd.inner, 0, -50, PARTS[tp.p].n, { 'font-size':15, fill:'#6a5a3a' });
+    TX(cd.inner, 0, -50, UNITS[tp.u].n, { 'font-size':15, fill:'#6a5a3a' });
     fitText(cd.inner, 0, 14, gap - 40, tp.t, { fs:hi ? 26 : 22, fill:'#1d140a', rows:3 });
     await tween(ctx, 0.16, e => cd.inner.setAttribute('transform', 'scale(' + e + ' 1)'), x => x);
   }
@@ -1134,10 +1122,10 @@ async function showLadder(ctx){
 }
 
 const SHOWS = [
-  { id:'monkey', n:'원숭이 나무 타기', d:'여섯 마리가 바나나까지 경주해요. 1등 원숭이 이름표가 오늘의 개념.', fn:showMonkey, k:6 },
+  { id:'monkey', n:'원숭이 나무 타기', d:'원숭이들이 바나나까지 경주해요. 1등 원숭이 이름표가 오늘의 개념.', fn:showMonkey, k:6 },
   { id:'rocket', n:'로켓 발사', d:'3, 2, 1, 발사! 결승선에 먼저 닿는 로켓의 개념.', fn:showRocket, k:6 },
   { id:'gacha', n:'개념 캡슐 뽑기', d:'손잡이를 돌리면 캡슐 하나가 툭. 열어 봐야 알아요.', fn:showGacha, k:1 },
-  { id:'wheel', n:'운명의 돌림판', d:'개념 여덟 개를 싣고 돌아가요. 바늘이 멈춘 칸.', fn:showWheel, k:8 },
+  { id:'wheel', n:'운명의 돌림판', d:'남은 개념을 싣고 돌아가요. 바늘이 멈춘 칸.', fn:showWheel, k:8 },
   { id:'ladder', n:'사다리 타기', d:'출발 번호는 반이 골라요. 도착한 칸을 뒤집으면 개념.', fn:showLadder, k:6 }
 ];
 
@@ -1149,7 +1137,7 @@ const B = {
 };
 if (!CLASSES.includes(B.cls)) B.cls = CLASSES[0];
 const ck = c => String(c);
-function doneMap(c){ return Object.assign({}, B.remote[ck(c)] || {}, B.local[ck(c)] || {}); }
+function doneMap(c){ const m = Object.assign({}, B.remote[ck(c)] || {}, B.local[ck(c)] || {}); Object.keys(m).forEach(k => { if (!TOP[k]) delete m[k]; }); return m; }
 function inScope(x){ return B.scope === 'all' || x.u === B.scope; }
 function pool(){ const d = doneMap(B.cls), sk = B.skip[ck(B.cls)] || {}; return TOPICS.filter(x => inScope(x) && !d[x.id] && !sk[x.id]); }
 function sizeOf(c){ return B.size[ck(c)] || B.autoSize[ck(c)] || 28; }
@@ -1251,7 +1239,7 @@ function paintHome(){
   paintSrv();
 }
 function drift(){
-  const box = $('#drift'); const pick = shuffle(TOPICS.slice()).slice(0, 16);
+  const box = $('#drift'); const pick = shuffle(TOPICS.concat(TOPICS)).slice(0, 16);
   box.innerHTML = pick.map((x, i) => '<span style="left:' + (2 + (i * 6.1) % 94) + '%;--rt:' + rnd(-6, 6).toFixed(1) + 'deg;animation-duration:' + rnd(26, 46).toFixed(1) + 's;animation-delay:-' + rnd(0, 40).toFixed(1) + 's">' + esc(x.t) + '</span>').join('');
 }
 $('#clsRow').addEventListener('click', e => { const b = e.target.closest('[data-cls]'); if (!b) return; B.cls = +b.dataset.cls; LS.set('dfn_cls', B.cls); paintHome(); });
@@ -1364,7 +1352,7 @@ const TM = { total:0, left:0, used:0, run:false, last:0, h:0, added:0, lastSec:-
 const RC = 2 * Math.PI * 196;
 function startTalk(min){
   Object.assign(TM, { total:min * 60, left:min * 60, used:0, run:true, last:Date.now(), added:0, lastSec:-1, up:false });
-  const x = B.cur; $('#tkU').textContent = B.cls + '반 · ' + unitLab(x); $('#tkT').textContent = x.t; $('#tkNote').href = noteOf(x);
+  const x = B.cur; $('#tkU').textContent = B.cls + '반 · ' + unitLab(x); $('#tkT').textContent = x.t; $('#tkNotes').innerHTML = noteLinks(x, 'btn');
   $('#tkRing').setAttribute('stroke-dasharray', RC); $('#tkUp').classList.remove('on');
   go('talk'); paintTalk(); SFX.go();
   clearInterval(TM.h); TM.h = setInterval(stepTalk, 200);
@@ -1425,7 +1413,7 @@ function paintPoll(){
   const mx = r[0].n, show = r.slice(0, 10);
   const have = new Set(Array.from(box.querySelectorAll('.bar')).map(b => b.dataset.id));
   if (show.some(o => !have.has(o.x.id)) || have.size !== show.length){
-    box.innerHTML = show.map(o => '<div class="bar" data-id="' + o.x.id + '"><span class="nm">' + esc(o.x.t) + '<small>' + esc(PARTS[o.x.p].n) + '</small></span><span class="tr"><i style="--c:' + UNITS[o.x.u].c + '"></i></span><b class="n num">0</b></div>').join('');
+    box.innerHTML = show.map(o => '<div class="bar" data-id="' + o.x.id + '"><span class="nm">' + esc(o.x.t) + '<small>' + esc(UNITS[o.x.u].n) + '</small></span><span class="tr"><i style="--c:' + UNITS[o.x.u].c + '"></i></span><b class="n num">0</b></div>').join('');
   } else show.forEach(o => box.appendChild(box.querySelector('[data-id="' + o.x.id + '"]')));
   requestAnimationFrame(() => show.forEach(o => { const b = box.querySelector('[data-id="' + o.x.id + '"]'); b.querySelector('i').style.width = (o.n / mx * 100) + '%'; b.querySelector('.n').textContent = o.n; }));
 }
@@ -1453,7 +1441,7 @@ async function podium(r){
     const num = TX(g, x, 790, String(i + 1), { class:'dp', 'font-size':110, fill:'rgba(0,0,0,.35)', opacity:0 });
     const card = S('g', { opacity:0 }, g);
     S('rect', { x:x - 175, y:0, width:350, height:184, rx:20, fill:'#fff' }, card);
-    TX(card, x, 34, PARTS[o.x.p].n, { 'font-size':20, fill:'#6a7385' });
+    TX(card, x, 34, UNITS[o.x.u].n, { 'font-size':20, fill:'#6a7385' });
     fitText(card, x, 94, 316, o.x.t, { fs:i === 0 ? 38 : 32, fill:'#141a26', rows:2, cls:'dp' });
     TX(card, x, 164, o.n + '표', { 'font-size':26, fill:'#e8443a' });
     title.textContent = (i + 1) + '등은';
@@ -1483,10 +1471,9 @@ function paintList(){
   $('#clsSum').innerHTML = CLASSES.map(c => '<button type="button" class="chip' + (c === B.cls ? ' on' : '') + '" data-lcls="' + c + '">' + c + '반<small>' + Object.keys(doneMap(c)).length + ' / ' + TOPICS.length + '</small></button>').join('');
   const d = doneMap(B.cls);
   $('#lsBody').innerHTML = ['e', 's'].map(u => '<div class="ugrp" style="--c:' + UNITS[u].c + '"><h3><i></i>' + UNITS[u].n + (u === 's' ? ' <small style="font-size:15px;color:var(--ink-dim)">우리은하 앞까지</small>' : '') + '</h3><div class="parts">'
-    + Object.keys(PARTS).filter(p => PARTS[p].u === u).map(p => '<div class="part"><h4><span>' + esc(PARTS[p].n) + '</span><a href="' + PARTS[p].note + '" target="_blank" rel="noopener">개념 노트</a></h4>'
-      + TOPICS.filter(x => x.p === p).map(x => { const o = d[x.id];
-        return '<button type="button" class="tp-row' + (o ? ' done' : '') + '" data-tp="' + x.id + '"><span>' + esc(x.t) + '</span><span class="st">' + (o ? (o.day || '').slice(5).replace('-', '/') + ' ' + (o.min ? o.min + '분' : '') : '남음') + '</span></button>'
-          + '<div class="tp-acts' + (LS_OPEN === x.id ? ' on' : '') + '" data-acts="' + x.id + '">' + (o ? '<button type="button" class="btn warn" data-undo="' + x.id + '">기록 되돌리기</button>' : '<button type="button" class="btn pri" data-start="' + x.id + '">이 개념으로 시작</button><button type="button" class="btn" data-mark="' + x.id + '">설명한 걸로 표시</button>') + '<a class="btn" href="' + noteOf(x) + '" target="_blank" rel="noopener">노트 열기</a></div>'; }).join('') + '</div>').join('') + '</div></div>').join('');
+    + TOPICS.filter(x => x.u === u).map(x => { const o = d[x.id];
+        return '<div class="part"><button type="button" class="tp-row' + (o ? ' done' : '') + '" data-tp="' + x.id + '"><span>' + esc(x.t) + '</span><span class="st">' + (o ? ((o.day || '').slice(5).replace('-', '/') + (o.min ? ' ' + o.min + '분' : '')) : '남음') + '</span></button>'
+          + '<div class="tp-acts' + (LS_OPEN === x.id ? ' on' : '') + '" data-acts="' + x.id + '">' + (o ? '<button type="button" class="btn warn" data-undo="' + x.id + '">기록 되돌리기</button>' : '<button type="button" class="btn pri" data-start="' + x.id + '">이 개념으로 시작</button><button type="button" class="btn" data-mark="' + x.id + '">설명한 걸로 표시</button>') + noteLinks(x, 'btn') + '</div></div>'; }).join('') + '</div></div>').join('');
 }
 $('#v-list').addEventListener('click', async e => {
   const lc = e.target.closest('[data-lcls]'); if (lc){ B.cls = +lc.dataset.lcls; LS.set('dfn_cls', B.cls); LS_OPEN = null; paintList(); return; }
@@ -1538,9 +1525,8 @@ function paintVote(){
   const n = SV.my.length, can = SV.prof && SV.prof.grade === GRADE;
   $('#svCntTx').textContent = '고른 개념 ' + n + ' / 3'; $$('#svPips i').forEach((i, k) => i.classList.toggle('on', k < n));
   $('#svList').innerHTML = ['e', 's'].map(u => '<div class="sv-grp" style="--c:' + UNITS[u].c + '"><h2><i></i>' + UNITS[u].n + '</h2>'
-    + Object.keys(PARTS).filter(p => PARTS[p].u === u).map(p => '<div class="sv-part"><h3>' + esc(PARTS[p].n) + '</h3>'
-      + TOPICS.filter(x => x.p === p).map(x => { const on = SV.my.includes(x.id), dn = !!SV.done[x.id];
-        return '<button type="button" class="sv-t' + (on ? ' on' : '') + (dn ? ' done' : '') + '" data-v="' + x.id + '"' + (dn || !can ? ' disabled' : '') + '><span>' + esc(x.t) + '</span><span class="hd">' + (dn ? '우리 반 설명 끝' : HAND + (on ? '궁금해요' : '고르기')) + '</span></button>'; }).join('') + '</div>').join('') + '</div>').join('');
+    + '<div class="sv-part">' + TOPICS.filter(x => x.u === u).map(x => { const on = SV.my.includes(x.id), dn = !!SV.done[x.id];
+        return '<button type="button" class="sv-t' + (on ? ' on' : '') + (dn ? ' done' : '') + '" data-v="' + x.id + '"' + (dn || !can ? ' disabled' : '') + '><span>' + esc(x.t) + '</span><span class="hd">' + (dn ? '우리 반 설명 끝' : HAND + (on ? '궁금해요' : '고르기')) + '</span></button>'; }).join('') + '</div></div>').join('');
 }
 $('#svList').addEventListener('click', async e => {
   const b = e.target.closest('[data-v]'); if (!b || b.disabled || SV.busy) return;
@@ -1573,6 +1559,6 @@ else {
   setInterval(() => { if (VIEW === 'home' || VIEW === 'list') syncDone(false).then(() => { if (VIEW === 'home') paintHome(); }); }, 60000);
 }
 </script>
-<footer id="app-credit" style="width:100%;box-sizing:border-box;margin:2.5rem 0 0;padding:14px 12px;text-align:center;font-size:12.5px;line-height:1.6;color:#8a8f98;font-family:system-ui,-apple-system,'Segoe UI','Malgun Gothic',sans-serif;border-top:1px solid rgba(128,128,128,.25);">© 2026 조승재(과학이조선생) · 해누리중학교 · All rights reserved<br><span style="font-size:11px;opacity:.85;">최종 업데이트: 2026-11-23</span></footer>
+<footer id="app-credit" style="width:100%;box-sizing:border-box;margin:2.5rem 0 0;padding:14px 12px;text-align:center;font-size:12.5px;line-height:1.6;color:#8a8f98;font-family:system-ui,-apple-system,'Segoe UI','Malgun Gothic',sans-serif;border-top:1px solid rgba(128,128,128,.25);">© 2026 조승재(과학이조선생) · 해누리중학교 · All rights reserved<br><span style="font-size:11px;opacity:.85;">최종 업데이트: 2026-11-24</span></footer>
 </body>
 </html>
