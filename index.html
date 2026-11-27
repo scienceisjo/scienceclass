@@ -3791,6 +3791,8 @@ body.teacher #v-home .room.r-eval .ic,body.teacher #v-home .room.r-lab .ic,body.
       .map(it => lbtn(it.url, 'doc', esc(it.t.replace(/^시험 대비\s*·\s*/, '')), esc(it.d || '문제와 핵심 정리 받기')));
     const rc = q('#roomRecall');
     if(g === '2' && rc) items.push(lbtn(rc.href, 'pen', '단권화 빈칸 복습', '전기와 자기 손글씨 노트'));
+    /* 2026-11-27 쌤 노트 채점(note-check/) — 손글씨 단권화에 섞인 틀린 설명 고르기 · 스피드 OX퀴즈(전기와 자기 · 별과 우주) */
+    if(g === '2') items.push(lbtn('https://scienceisjo.github.io/note-check/', 'check', '쌤 노트 채점', '틀린 설명 고르기 · 스피드 OX퀴즈'));
     /* 2026-11-24 랜덤 개념 디펜스(defense/) — 교사 화면은 칠판(뽑기·투표 결과), 학생 화면은 궁금해요 투표 */
     if(g === '2'){ const tch = document.body.classList.contains('teacher');
       items.push(lbtn(tch ? 'defense/' : 'defense/?vote=1', 'board', '랜덤 개념 디펜스', tch ? '칠판에서 뽑기, 궁금해요 투표 결과' : '설명 듣고 싶은 개념 고르기')); }
