@@ -3793,7 +3793,9 @@ body.teacher #v-home .room.r-eval .ic,body.teacher #v-home .room.r-lab .ic,body.
     if(g === '2' && rc) items.push(lbtn(rc.href, 'pen', '단권화 빈칸 복습', '전기와 자기 손글씨 노트'));
     /* 2026-11-30 과학 119(sci119/) — 중1 · 중2 과학 복습 입구. 단원마다 애니메이션 단권화 총정리본(옛 이름 움직이는 개념)으로 보고, Handy Note 로 풀고, 빈칸 학습실로 채운다.
        Handy Note(note-check/)로 바로 가던 단추를 이리로 바꿨다. Handy Note 는 과학 119 안에서 단원 범위가 골라진 채 열린다. */
-    if(g === '2') items.push(lbtn('https://scienceisjo.github.io/sci119/', 'check', '과학 119', '애니메이션 단권화 총정리본 · Handy Note'));
+    /* 2026-12-03 과학 119 첫 화면에 학년 고르기가 생겨서 #g1 · #g2 로 그 학년 단원이 골라진 채 열린다. 1학년에도 단추를 띄움 */
+    if(g === '2') items.push(lbtn('https://scienceisjo.github.io/sci119/#g2', 'check', '과학 119', '애니메이션 단권화 총정리본 · Handy Note'));
+    if(g === '1') items.push(lbtn('https://scienceisjo.github.io/sci119/#g1', 'check', '과학 119', '힘의 작용 · 기체의 성질 · 태양계 복습'));
     /* 2026-11-24 랜덤 개념 디펜스(defense/) — 교사 화면은 칠판(뽑기·투표 결과), 학생 화면은 궁금해요 투표 */
     if(g === '2'){ const tch = document.body.classList.contains('teacher');
       items.push(lbtn(tch ? 'defense/' : 'defense/?vote=1', 'board', '랜덤 개념 디펜스', tch ? '칠판에서 뽑기, 궁금해요 투표 결과' : '설명 듣고 싶은 개념 고르기')); }
