@@ -601,6 +601,11 @@ body:not(:has(#v-home.on)) .fz-hero{display:none}
 .lgm .btns button:disabled{opacity:.5}
 .lgm .foot{margin-top:10px;font-size:12.5px;color:var(--ink-mute);line-height:1.5}
 .lgm .foot a{color:var(--leaf)}
+/* 2026-12-07 복습 자료 받기 전 안내(#pkm) — 로그인 창과 같은 틀 */
+.lgm ol.pk{margin:12px 0 0;padding:0 0 0 22px;font-size:15px;line-height:1.55;color:var(--ink)}
+.lgm ol.pk li{margin:0 0 8px}
+.lgm ol.pk b{color:#b3362e}
+.lgm .btns a.go{flex:1;font-family:var(--body);font-size:15px;font-weight:700;padding:11px;border-radius:12px;border:1.5px solid var(--leaf);background:var(--leaf);color:#fff;text-align:center;text-decoration:none}
 .prog th.lh .lx button.lurl.has{color:var(--leaf);border-color:var(--leaf)}
 /* ── 📮 내 제출물 ── */
 .room.r-mine .ic{background:rgba(53,111,149,.14);border-color:rgba(53,111,149,.38)}
@@ -2903,6 +2908,17 @@ if(['sheet','eval','less','lab','talk','mine','qna'].includes(h0)
   <div class="foot">처음이라 계정이 없거나 비밀번호를 잊었으면 <a href="https://scienceisjo.github.io/questionuri/" target="_blank" rel="noopener">질문나무</a>에서 가입하거나 선생님께 말해 주세요.</div>
  </form>
 </div>
+<div class="lgm" id="pkm" role="dialog" aria-modal="true" aria-labelledby="pkT">
+ <div class="box">
+  <h3 id="pkT">이 자료가 전부는 아니에요</h3>
+  <ol class="pk">
+   <li>단원 핵심을 줄여 정리한 자료라서 <b>빠진 내용</b>도 있어요.</li>
+   <li>이것만 보고 공부하면 안 돼요. <b>교과서와 수업 학습지</b>를 같이 보세요.</li>
+   <li>빠진 내용이나 헷갈린 것은 <b>자료 여백에 직접</b> 써 넣으세요.</li>
+  </ol>
+  <div class="btns"><button type="button" id="pkCancel">닫기</button><a class="go" id="pkGo" href="#" target="_blank" rel="noopener">알겠어요, 받을게요</a></div>
+ </div>
+</div>
 <script id="ai-plan">
 /* ══════════════════════════════════════════════════════════════
    🤖 AI 진도 계획 가져오기 (2026-09-25)
@@ -4297,6 +4313,27 @@ function closeLg(){ M.classList.remove('on'); }
 $('#lgCancel').addEventListener('click', closeLg);
 M.addEventListener('click', e => { if(e.target === M) closeLg(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && M.classList.contains('on')) closeLg(); });
+/* ── 복습 자료 받기 전 안내 ── 2026-12-07
+   복습 자료(EXAM_PACK)와 학습지 받기의 「핵심 정리본」 폴더로 가는 링크를 누르면 먼저 뜬다.
+   이 자료가 전부가 아님 · 교과서와 학습지 같이 · 빠진 건 직접 써 넣기. 「알겠어요, 받을게요」가 진짜 링크. */
+const PK = $('#pkm');
+function pkUrls(){
+  const set = new Set();
+  Object.values(typeof EXAM_PACK !== 'undefined' ? EXAM_PACK : {}).forEach(l => l.forEach(it => { if((it.url || '').trim()) set.add(it.url.trim()); }));
+  Object.values(typeof SHEETS !== 'undefined' ? SHEETS : {}).forEach(g => (g.folders || []).forEach(f => { if(/핵심 정리/.test(f.small || '') && (f.url || '').trim()) set.add(f.url.trim()); }));
+  return set;
+}
+function openPk(href){ $('#pkGo').href = href; PK.classList.add('on'); setTimeout(() => $('#pkGo').focus(), 50); }
+function closePk(){ PK.classList.remove('on'); }
+document.addEventListener('click', e => {
+  const a = e.target.closest ? e.target.closest('a[href]') : null;
+  if(!a || a.id === 'pkGo' || !pkUrls().has((a.getAttribute('href') || '').trim())) return;
+  e.preventDefault(); openPk(a.getAttribute('href').trim());
+}, true);
+$('#pkGo').addEventListener('click', () => setTimeout(closePk, 0));
+$('#pkCancel').addEventListener('click', closePk);
+PK.addEventListener('click', e => { if(e.target === PK) closePk(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && PK.classList.contains('on')) closePk(); });
 $('#lgmForm').addEventListener('submit', async e => {
   e.preventDefault();
   const g = $('#lgG').value, c = $('#lgC').value, n = $('#lgN').value, pw = $('#lgPw').value, err = $('#lgErr'), go = $('#lgGo');
