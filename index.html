@@ -702,12 +702,12 @@ body:not(:has(#v-home.on)) .fz-hero{display:none}
     </button>
     <a class="room r-exam ext soon" id="roomExam" target="_blank" rel="noopener" aria-disabled="true">
       <span class="ic">📝</span>
-      <span class="tx"><span class="tt" id="examTt">시험 대비 문제 · 핵심 정리</span><span class="dd" id="examDd">곧 열려요 — 선생님이 올리면 여기서 받을 수 있어요</span></span>
+      <span class="tx"><span class="tt" id="examTt">복습 문제 · 핵심 정리</span><span class="dd" id="examDd">곧 열려요 — 선생님이 올리면 여기서 받을 수 있어요</span></span>
       <span class="arw" aria-hidden="true"></span>
     </a>
     <a class="room r-exam ext soon" id="roomExam2" target="_blank" rel="noopener" aria-disabled="true" hidden>
       <span class="ic">📝</span>
-      <span class="tx"><span class="tt" id="examTt2">시험 대비 문제 · 핵심 정리</span><span class="dd" id="examDd2"></span></span>
+      <span class="tx"><span class="tt" id="examTt2">복습 문제 · 핵심 정리</span><span class="dd" id="examDd2"></span></span>
       <span class="arw" aria-hidden="true"></span>
     </a>
     <a class="room r-recall ext" id="roomRecall" href="https://scienceisjo.github.io/electric-recall/" target="_blank" rel="noopener" hidden>
@@ -1498,13 +1498,13 @@ const FEATURE = {
  ],
  '2': []   /* 질문 중심 수업 진행 화면은 2026-10-28 부터 「칠판 다시보기」 질문 중심 수업 묶음으로 옮김 */
 };
-/* 📝 시험 대비 문제 · 핵심 정리 — 학년별 받는 곳(OneDrive·드라이브 공유 링크). 한 칸 또는 두 칸(최대 2칸).
+/* 📝 복습 문제 · 핵심 정리 — 학년별 받는 곳(OneDrive·드라이브 공유 링크). 한 칸 또는 두 칸(최대 2칸).
    url 이 비어 있으면 「곧 열려요」로 흐리게, 학년이 목록에 없으면 칸을 숨김 · d = 첫 화면 버튼 아래 작은 글씨
-   2026-11-13: 2학년은 「기말고사 대비 자료 받기」 한 칸으로 묶음(전기와 자기·별과 우주 모두 이 폴더에 올림).
+   2026-11-13: 2학년은 한 칸으로 묶음(2026-12-07 「시험 대비」 말을 빼고 「복습 자료 받기」로 바꿈)(전기와 자기·별과 우주 모두 이 폴더에 올림).
                별과 우주 핵심 정리본 폴더는 학습지 받기(SHEETS) 별과 우주 칸으로 옮김. */
 const EXAM_PACK = {
  '2': [
-  { t:'기말고사 대비 자료 받기', d:'전기와 자기 · 별과 우주 문제와 핵심 정리', url:'https://sen1299-my.sharepoint.com/:f:/g/personal/chuseonjae_haenuri_ms_kr/IgD9noRfQ5ibRJHMJCV-4jjUAcl4nHmDSdYvgKZSeOVspa8?e=1SzGzj' }   // 중2 과학A · 해누리기말고사대비 폴더
+  { t:'복습 자료 받기', d:'전기와 자기 · 별과 우주 문제와 핵심 정리', url:'https://sen1299-my.sharepoint.com/:f:/g/personal/chuseonjae_haenuri_ms_kr/IgD9noRfQ5ibRJHMJCV-4jjUAcl4nHmDSdYvgKZSeOVspa8?e=1SzGzj' }   // 중2 과학A · 해누리기말고사대비 폴더
  ]
 };
 function drawExam(){
@@ -1519,7 +1519,7 @@ function drawExam(){
     if(u){ a.href = u; a.removeAttribute('aria-disabled'); }
     else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }
     $('#' + ids[1]).textContent = it.t;
-    $('#' + ids[2]).textContent = u ? (it.d || '기말고사 대비 문제와 핵심 정리본을 받아 가세요') : '곧 열려요 — 선생님이 올리면 여기서 받을 수 있어요';
+    $('#' + ids[2]).textContent = u ? (it.d || '복습 문제와 핵심 정리본을 받아 가세요') : '곧 열려요 — 선생님이 올리면 여기서 받을 수 있어요';
   });
   const rc = $('#roomRecall'); if(rc) rc.hidden = grade !== '2';      // 전기와 자기 단권화 빈칸 복습 — 2학년 홈에만
   document.querySelectorAll('#v-home .room.r-tree').forEach(a => { a.href = quriFor(grade); });   // 질문과수원: 2학년 → 2, 1학년 → 1
@@ -3724,7 +3724,7 @@ body.teacher #v-home .room.r-eval .ic,body.teacher #v-home .room.r-lab .ic,body.
     const top = document.createElement('div'); top.className = 'h2top'; top.id = 'h2top';
     home.insertBefore(top, home.firstChild);
     top.appendChild(q('#today'));
-    top.insertAdjacentHTML('beforeend', '<section class="h2exam" id="h2exam" aria-label="시험 대비"></section><section class="h2mine" id="h2mine" aria-label="나의 공간"></section>');
+    top.insertAdjacentHTML('beforeend', '<section class="h2exam" id="h2exam" aria-label="복습"></section><section class="h2mine" id="h2mine" aria-label="나의 공간"></section>');
     const rooms = home.querySelector('.rooms');
     top.after(rooms);
     rooms.after(q('#featBox'));
@@ -3801,7 +3801,7 @@ body.teacher #v-home .room.r-eval .ic,body.teacher #v-home .room.r-lab .ic,body.
       items.push(lbtn(tch ? 'defense/' : 'defense/?vote=1', 'board', '랜덤 개념 디펜스', tch ? '칠판에서 뽑기, 궁금해요 투표 결과' : '설명 듣고 싶은 개념 고르기')); }
     let h = '';
     if(ex){ const dd = ddayOf(ex); h += '<div class="exk">' + esc(ex.t) + '까지</div><div class="exd">' + (dd === 0 ? 'D-DAY' : 'D-' + dd) + '</div><div class="exdate">' + esc(ex.d) + '</div>'; }
-    else h += '<div class="exk">시험 대비</div><div class="exdate">다음 시험 일정은 아직 없어요</div>';
+    else h += '<div class="exk">복습</div><div class="exdate">다음 시험 일정은 아직 없어요</div>';
     h += items.length ? items.join('') : '<button type="button" class="lbtn tonly" data-h2go="eval">' + ic('cal') + '<span class="t"><b>평가 계획과 일정</b><small>시험 범위 · 수행평가 · 준비물</small></span>' + GO + '</button>';
     box.innerHTML = h;
     const t = q('#tdd'); if(t) t.textContent = ex ? ex.t.replace('고사', '') + ' D-' + ddayOf(ex) : '';
